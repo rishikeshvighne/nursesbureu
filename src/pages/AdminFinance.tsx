@@ -26,11 +26,15 @@ export default function AdminFinance() {
 
   const safePayments = payments || [];
 
-  const filteredPayments = safePayments.filter((p) => {
+  const filteredPayments = useMemo(() => safePayments.filter((p) => {
     if (!paySearch.trim()) return true;
     const q = paySearch.toLowerCase();
     return p.id.toLowerCase().includes(q) || p.booking_id.toLowerCase().includes(q) || (p.agencies as any)?.legal_business_name?.toLowerCase().includes(q);
-  });
+  }), [safePayments, paySearch]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredPayments.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const paginatedPayments = filteredPayments.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   const totalRevenue = safePayments
     .filter((p) => p.payment_status === "completed")
