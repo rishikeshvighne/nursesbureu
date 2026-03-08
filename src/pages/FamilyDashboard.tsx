@@ -23,6 +23,7 @@ const statusConfig = {
 
 export default function FamilyDashboard() {
   const { user } = useAuth();
+  const navigate = useNavigate();
 
   return (
     <div className="min-h-screen bg-background">
