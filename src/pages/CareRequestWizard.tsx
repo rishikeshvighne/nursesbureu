@@ -492,6 +492,72 @@ export default function CareRequestWizard() {
               </div>
             )}
 
+            {/* Step 5: Matchmaking Results */}
+            {step === 5 && (
+              <div className="space-y-5">
+                <div>
+                  <h2 className="text-lg font-heading font-semibold text-foreground">Matched Providers</h2>
+                  <p className="text-sm text-muted-foreground mt-1">Select a caregiver to confirm your booking</p>
+                </div>
+
+                {/* Sort Controls */}
+                <div className="flex items-center gap-3">
+                  <SlidersHorizontal className="h-4 w-4 text-muted-foreground" />
+                  <span className="text-sm text-muted-foreground">Sort by:</span>
+                  {(["rating", "price", "distance"] as const).map((s) => (
+                    <button
+                      key={s}
+                      onClick={() => setSortBy(s)}
+                      className={cn(
+                        "px-3 py-1 rounded-full text-xs font-medium transition-colors",
+                        sortBy === s ? "bg-primary text-primary-foreground" : "bg-accent text-muted-foreground hover:bg-accent/80"
+                      )}
+                    >
+                      {s.charAt(0).toUpperCase() + s.slice(1)}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Provider Cards */}
+                <div className="space-y-3">
+                  {sortedProviders.map((provider) => (
+                    <div
+                      key={provider.id}
+                      onClick={() => setSelectedProvider(provider.id)}
+                      className={cn(
+                        "p-4 rounded-lg border cursor-pointer transition-all",
+                        selectedProvider === provider.id
+                          ? "border-primary bg-primary/5 ring-1 ring-primary/20"
+                          : "border-border hover:border-primary/40"
+                      )}
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-start gap-3 flex-1">
+                          <div className="h-10 w-10 rounded-full gradient-primary flex items-center justify-center shrink-0">
+                            <User className="h-5 w-5 text-primary-foreground" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="font-medium text-foreground">{provider.name}</p>
+                            <p className="text-xs text-muted-foreground">{provider.agency} · {provider.qualification}</p>
+                            <p className="text-xs text-muted-foreground mt-0.5">{provider.specialization} · {provider.distance}</p>
+                            <div className="flex items-center gap-1 mt-1">
+                              <Star className="h-3.5 w-3.5 text-warning fill-warning" />
+                              <span className="text-xs font-medium">{provider.rating}</span>
+                              <span className="text-xs text-muted-foreground">({provider.reviews} reviews)</span>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-lg font-bold text-foreground">₹{provider.hourlyRate}</p>
+                          <p className="text-xs text-muted-foreground">/hour</p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Navigation */}
             <div className="flex items-center justify-between mt-8 pt-6 border-t border-border">
               <Button variant="outline" onClick={prev} disabled={step === 0}>
@@ -501,9 +567,13 @@ export default function CareRequestWizard() {
                 <Button onClick={next} className="gradient-primary border-0 text-primary-foreground">
                   Next <ArrowRight className="h-4 w-4 ml-1" />
                 </Button>
-              ) : (
+              ) : step === 4 ? (
                 <Button onClick={submit} className="gradient-primary border-0 text-primary-foreground">
-                  <Check className="h-4 w-4 mr-1" /> Submit Request
+                  <Search className="h-4 w-4 mr-1" /> Find Matches
+                </Button>
+              ) : (
+                <Button onClick={submit} disabled={!selectedProvider} className="gradient-primary border-0 text-primary-foreground">
+                  <Check className="h-4 w-4 mr-1" /> Confirm Booking & Pay
                 </Button>
               )}
             </div>
