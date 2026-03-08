@@ -16,6 +16,7 @@ import UserManagement from "./pages/UserManagement";
 import AIManagement from "./pages/AIManagement";
 import SettingsPage from "./pages/SettingsPage";
 import FamilyDashboard from "./pages/FamilyDashboard";
+import CareRequestWizard from "./pages/CareRequestWizard";
 import AgencyDashboard from "./pages/AgencyDashboard";
 import NotFound from "./pages/NotFound";
 
