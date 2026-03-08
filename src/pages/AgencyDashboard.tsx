@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
+import UserHeader from "@/components/UserHeader";
 
 const mockRequests = [
   { id: "CR012", patient: "Suresh Rane", category: "Post-Surgical Care", location: "Kothrud", urgency: "high", payout: "₹2,800/day", posted: "2 hours ago" },
