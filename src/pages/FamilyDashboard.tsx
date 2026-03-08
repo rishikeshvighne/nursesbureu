@@ -97,11 +97,14 @@ export default function FamilyDashboard() {
         </Card>
 
         {/* Quick Actions */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
           {[
             { icon: ClipboardList, title: "My Requests", desc: "Track care request progress", action: () => navigate("/family/my-requests") },
+            { icon: Users, title: "Care Team", desc: "View assigned caregivers", action: () => navigate("/family/care-team") },
+            { icon: IndianRupee, title: "Billing & Payments", desc: "Invoices and receipts", action: () => navigate("/family/billing") },
+            { icon: Star, title: "Ratings & Reviews", desc: "Rate completed care", action: () => navigate("/family/ratings") },
             { icon: Phone, title: "Emergency Contact", desc: "Reach our 24/7 helpline", action: () => {} },
-            { icon: FileText, title: "View Invoices", desc: "Download payment receipts", action: () => {} },
+            { icon: FileText, title: "Support", desc: "Get help with bookings", action: () => {} },
           ].map((item) => (
             <Card key={item.title} className="shadow-card border-border/50 hover:shadow-elevated transition-shadow cursor-pointer" onClick={item.action}>
               <CardContent className="p-5 text-center space-y-2">

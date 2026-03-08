@@ -63,6 +63,9 @@ const App = () => (
               <Route path="/family" element={<ProtectedRoute allowedRoles={["b2c_family"]}><NotificationProvider><FamilyDashboard /></NotificationProvider></ProtectedRoute>} />
               <Route path="/family/new-request" element={<ProtectedRoute allowedRoles={["b2c_family"]}><NotificationProvider><CareRequestWizard /></NotificationProvider></ProtectedRoute>} />
               <Route path="/family/my-requests" element={<ProtectedRoute allowedRoles={["b2c_family"]}><NotificationProvider><MyRequests /></NotificationProvider></ProtectedRoute>} />
+              <Route path="/family/care-team" element={<ProtectedRoute allowedRoles={["b2c_family"]}><NotificationProvider><CareTeamView /></NotificationProvider></ProtectedRoute>} />
+              <Route path="/family/billing" element={<ProtectedRoute allowedRoles={["b2c_family"]}><NotificationProvider><BillingPayments /></NotificationProvider></ProtectedRoute>} />
+              <Route path="/family/ratings" element={<ProtectedRoute allowedRoles={["b2c_family"]}><NotificationProvider><RatingsReviews /></NotificationProvider></ProtectedRoute>} />
 
               {/* B2B Agency routes */}
               <Route path="/agency" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><AgencyDashboard /></ProtectedRoute>} />
