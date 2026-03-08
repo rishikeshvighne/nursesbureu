@@ -1,6 +1,6 @@
 import { 
   ClipboardList, Calendar, FileText, Phone, MapPin, 
-  Clock, CheckCircle2, AlertCircle, Plus
+  Clock, CheckCircle2, AlertCircle, Plus, Users, Star, IndianRupee
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
