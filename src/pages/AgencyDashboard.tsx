@@ -111,7 +111,7 @@ export default function AgencyDashboard() {
           {[
             { icon: Users, title: "Staff Roster", desc: "Manage your caregivers", action: () => navigate("/agency/staff") },
             { icon: CalendarDays, title: "Availability Calendar", desc: "Update caregiver schedules", action: () => navigate("/agency/calendar") },
-            { icon: IndianRupee, title: "Earnings & Payouts", desc: "View financial summary", action: () => {} },
+            { icon: IndianRupee, title: "Earnings & Payouts", desc: "View financial summary", action: () => navigate("/agency/earnings") },
           ].map((item) => (
             <Card key={item.title} className="shadow-card border-border/50 hover:shadow-elevated transition-shadow cursor-pointer" onClick={item.action}>
               <CardContent className="p-5 text-center space-y-2">
