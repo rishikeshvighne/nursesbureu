@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useAuth, roleHomePaths } from "@/contexts/AuthContext";
 import { HeartPulse, LogIn, Eye, EyeOff, AlertCircle } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -112,6 +112,12 @@ export default function LoginPage() {
                 </div>
               </div>
 
+              <div className="flex justify-end">
+                <Link to="/forgot-password" className="text-xs text-primary hover:underline">
+                  Forgot password?
+                </Link>
+              </div>
+
               <Button type="submit" className="w-full gradient-primary border-0 text-primary-foreground" disabled={loading}>
                 <LogIn className="h-4 w-4 mr-2" />
                 {loading ? "Signing in..." : "Sign In"}
@@ -141,6 +147,11 @@ export default function LoginPage() {
             ))}
           </div>
         </div>
+
+        <p className="text-center text-sm text-muted-foreground mt-4">
+          New here?{" "}
+          <Link to="/signup" className="text-primary font-medium hover:underline">Create an account</Link>
+        </p>
       </div>
     </div>
   );
