@@ -1,9 +1,25 @@
 import { Link } from "react-router-dom";
 import { HeartPulse, Shield, Clock, Star, Users, MapPin, Phone, ArrowRight, CheckCircle2, Stethoscope, Home, Baby, Brain, Heart } from "lucide-react";
+import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import heroBanner from "@/assets/hero-banner.jpg";
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 30 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" as const } },
+};
+
+const staggerContainer = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.1 } },
+};
+
+const scaleIn = {
+  hidden: { opacity: 0, scale: 0.9 },
+  visible: { opacity: 1, scale: 1, transition: { duration: 0.5, ease: "easeOut" as const } },
+};
 
 const services = [
   { icon: Home, title: "Elderly Care", desc: "Daily assistance, mobility support, medication management, and compassionate companionship for your loved ones at home.", color: "text-primary" },
@@ -69,7 +85,7 @@ export default function LandingPage() {
         <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-info/5" />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-28">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <div>
+            <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.3 }} variants={fadeUp}>
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 text-primary text-sm font-medium mb-6">
                 <Shield className="h-3.5 w-3.5" />
                 Trusted by 2,000+ Pune Families
@@ -101,8 +117,8 @@ export default function LandingPage() {
                   </div>
                 ))}
               </div>
-            </div>
-            <div className="hidden lg:block">
+            </motion.div>
+            <motion.div className="hidden lg:block" initial="hidden" whileInView="visible" viewport={{ once: true }} variants={scaleIn}>
               <img
                 src={heroBanner}
                 alt="Professional caregiver providing compassionate home nursing care to an elderly patient in Pune"
@@ -111,7 +127,7 @@ export default function LandingPage() {
                 width={960}
                 height={480}
               />
-            </div>
+            </motion.div>
           </div>
         </div>
       </section>
@@ -127,19 +143,21 @@ export default function LandingPage() {
               From daily assistance to specialized medical care, our verified caregivers cover every need.
             </p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <motion.div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} variants={staggerContainer}>
             {services.map((service) => (
-              <Card key={service.title} className="shadow-card border-border/50 hover:shadow-elevated transition-all duration-300 group">
-                <CardContent className="p-6">
-                  <div className={cn("h-12 w-12 rounded-xl flex items-center justify-center bg-accent mb-4", service.color)}>
-                    <service.icon className="h-6 w-6" />
-                  </div>
-                  <h3 className="text-lg font-heading font-semibold text-foreground mb-2">{service.title}</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{service.desc}</p>
-                </CardContent>
-              </Card>
+              <motion.div key={service.title} variants={fadeUp}>
+                <Card className="shadow-card border-border/50 hover:shadow-elevated transition-all duration-300 group h-full">
+                  <CardContent className="p-6">
+                    <div className={cn("h-12 w-12 rounded-xl flex items-center justify-center bg-accent mb-4", service.color)}>
+                      <service.icon className="h-6 w-6" />
+                    </div>
+                    <h3 className="text-lg font-heading font-semibold text-foreground mb-2">{service.title}</h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed">{service.desc}</p>
+                  </CardContent>
+                </Card>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         </div>
       </section>
 
@@ -154,17 +172,17 @@ export default function LandingPage() {
               We set the standard for quality, transparency, and reliability in home healthcare.
             </p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <motion.div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8" initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} variants={staggerContainer}>
             {whyUs.map((item) => (
-              <div key={item.title} className="text-center">
+              <motion.div key={item.title} className="text-center" variants={fadeUp}>
                 <div className="h-14 w-14 rounded-2xl gradient-primary flex items-center justify-center mx-auto mb-4">
                   <item.icon className="h-7 w-7 text-primary-foreground" />
                 </div>
                 <h3 className="font-heading font-semibold text-foreground mb-2">{item.title}</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">{item.desc}</p>
-              </div>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         </div>
       </section>
 
@@ -176,21 +194,21 @@ export default function LandingPage() {
               Book a Caregiver in 3 Simple Steps
             </h2>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+          <motion.div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto" initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} variants={staggerContainer}>
             {[
               { step: "1", title: "Tell Us Your Needs", desc: "Share patient details, care type, preferred schedule, and location through our simple booking form." },
               { step: "2", title: "Get Matched", desc: "Our AI-powered system matches you with verified caregivers based on specialization, availability, and proximity." },
               { step: "3", title: "Care Begins", desc: "Your matched caregiver arrives at your doorstep. Track shifts, manage billing, and rate the service — all in one app." },
             ].map((item) => (
-              <div key={item.step} className="relative text-center">
+              <motion.div key={item.step} className="relative text-center" variants={fadeUp}>
                 <div className="h-16 w-16 rounded-full gradient-primary flex items-center justify-center mx-auto mb-5">
                   <span className="text-2xl font-heading font-bold text-primary-foreground">{item.step}</span>
                 </div>
                 <h3 className="font-heading font-semibold text-foreground mb-2 text-lg">{item.title}</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">{item.desc}</p>
-              </div>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         </div>
       </section>
 
@@ -205,29 +223,31 @@ export default function LandingPage() {
               Real stories from families who trust NurseBureau for their home healthcare needs.
             </p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <motion.div className="grid grid-cols-1 md:grid-cols-2 gap-6" initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} variants={staggerContainer}>
             {testimonials.map((t) => (
-              <Card key={t.name} className="shadow-card border-border/50">
-                <CardContent className="p-6">
-                  <div className="flex gap-0.5 mb-3">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star key={i} className={cn("h-4 w-4", i < t.rating ? "text-warning fill-warning" : "text-muted")} />
-                    ))}
-                  </div>
-                  <p className="text-sm text-muted-foreground leading-relaxed mb-4">"{t.text}"</p>
-                  <div className="flex items-center gap-3">
-                    <div className="h-10 w-10 rounded-full gradient-primary flex items-center justify-center shrink-0">
-                      <span className="text-xs font-bold text-primary-foreground">{t.avatar}</span>
+              <motion.div key={t.name} variants={fadeUp}>
+                <Card className="shadow-card border-border/50 h-full">
+                  <CardContent className="p-6">
+                    <div className="flex gap-0.5 mb-3">
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <Star key={i} className={cn("h-4 w-4", i < t.rating ? "text-warning fill-warning" : "text-muted")} />
+                      ))}
                     </div>
-                    <div>
-                      <p className="text-sm font-medium text-foreground">{t.name}</p>
-                      <p className="text-xs text-muted-foreground flex items-center gap-1"><MapPin className="h-3 w-3" /> {t.location}</p>
+                    <p className="text-sm text-muted-foreground leading-relaxed mb-4">"{t.text}"</p>
+                    <div className="flex items-center gap-3">
+                      <div className="h-10 w-10 rounded-full gradient-primary flex items-center justify-center shrink-0">
+                        <span className="text-xs font-bold text-primary-foreground">{t.avatar}</span>
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium text-foreground">{t.name}</p>
+                        <p className="text-xs text-muted-foreground flex items-center gap-1"><MapPin className="h-3 w-3" /> {t.location}</p>
+                      </div>
                     </div>
-                  </div>
-                </CardContent>
-              </Card>
+                  </CardContent>
+                </Card>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         </div>
       </section>
 
