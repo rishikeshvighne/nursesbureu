@@ -97,18 +97,30 @@ export default function AdminSidebar() {
         </nav>
 
         {/* Footer */}
-        <div className="px-3 py-4 border-t border-[hsl(215,25%,20%)]">
+        <div className="px-3 py-4 border-t border-[hsl(215,25%,20%)] space-y-2">
           <div className="flex items-center gap-3 px-3 py-2">
             <div className="h-8 w-8 rounded-full gradient-primary flex items-center justify-center shrink-0">
-              <span className="text-xs font-bold" style={{ color: "hsl(0,0%,100%)" }}>AD</span>
+              <span className="text-xs font-bold" style={{ color: "hsl(0,0%,100%)" }}>
+                {user?.name?.split(" ").map(n => n[0]).join("").slice(0, 2) || "AD"}
+              </span>
             </div>
             {(!collapsed || isMobile) && (
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium truncate" style={{ color: "hsl(0,0%,95%)" }}>Admin User</p>
-                <p className="text-xs truncate" style={{ color: "hsl(210,18%,55%)" }}>admin@nursesportal.in</p>
+                <p className="text-sm font-medium truncate" style={{ color: "hsl(0,0%,95%)" }}>{user?.name || "Admin User"}</p>
+                <p className="text-xs truncate" style={{ color: "hsl(210,18%,55%)" }}>{user?.email || ""}</p>
               </div>
             )}
           </div>
+          <button
+            onClick={handleLogout}
+            className={cn(
+              "flex items-center gap-3 w-full px-3 py-2 rounded-lg text-sm font-medium transition-colors hover:bg-[hsl(215,25%,20%)]",
+            )}
+            style={{ color: "hsl(0, 72%, 60%)" }}
+          >
+            <LogOut className="h-5 w-5 shrink-0" />
+            {(!collapsed || isMobile) && <span>Sign Out</span>}
+          </button>
         </div>
       </aside>
     </>
