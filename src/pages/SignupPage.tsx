@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "@/contexts/AuthContext";
-import { HeartPulse, UserPlus, Eye, EyeOff, AlertCircle, CheckCircle2, Users, Building2, Stethoscope } from "lucide-react";
+import { useAuth, roleHomePaths } from "@/contexts/AuthContext";
+import { HeartPulse, UserPlus, Eye, EyeOff, AlertCircle, CheckCircle2, Users, Building2, Stethoscope, Loader2 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -44,7 +44,7 @@ const signupSchema = z.object({
 
 export default function SignupPage() {
   const navigate = useNavigate();
-  const { signup } = useAuth();
+  const { signup, user } = useAuth();
   const [form, setForm] = useState({ name: "", email: "", phone: "", password: "", confirmPassword: "", role: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [showPassword, setShowPassword] = useState(false);
@@ -81,7 +81,30 @@ export default function SignupPage() {
     }
   };
 
+  // When auto-confirm is enabled, the auth listener will set `user` immediately.
+  // Redirect to the role-appropriate home page once that happens.
+  useEffect(() => {
+    if (success && user) {
+      const dest = roleHomePaths[user.role] || "/";
+      navigate(dest, { replace: true });
+    }
+  }, [success, user, navigate]);
+
   if (success) {
+    // If user is already set (auto-confirm), show a brief loading state while redirecting
+    if (user) {
+      return (
+        <div className="min-h-screen bg-background flex items-center justify-center p-4">
+          <div className="w-full max-w-md text-center">
+            <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto mb-4" />
+            <h1 className="text-2xl font-heading font-bold text-foreground mb-2">Welcome!</h1>
+            <p className="text-muted-foreground">Redirecting to your dashboard…</p>
+          </div>
+        </div>
+      );
+    }
+
+    // Fallback: email verification required (auto-confirm is off)
     return (
       <div className="min-h-screen bg-background flex items-center justify-center p-4">
         <div className="w-full max-w-md text-center">
