@@ -23,6 +23,7 @@ export default function UserManagement() {
   const { data: roles, isLoading: rolesLoading } = useAllUserRoles();
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState<"all" | AppRole>("all");
+  const [page, setPage] = useState(1);
 
   const isLoading = profilesLoading || rolesLoading;
 
