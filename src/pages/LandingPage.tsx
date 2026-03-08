@@ -143,19 +143,21 @@ export default function LandingPage() {
               From daily assistance to specialized medical care, our verified caregivers cover every need.
             </p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <motion.div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} variants={staggerContainer}>
             {services.map((service) => (
-              <Card key={service.title} className="shadow-card border-border/50 hover:shadow-elevated transition-all duration-300 group">
-                <CardContent className="p-6">
-                  <div className={cn("h-12 w-12 rounded-xl flex items-center justify-center bg-accent mb-4", service.color)}>
-                    <service.icon className="h-6 w-6" />
-                  </div>
-                  <h3 className="text-lg font-heading font-semibold text-foreground mb-2">{service.title}</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{service.desc}</p>
-                </CardContent>
-              </Card>
+              <motion.div key={service.title} variants={fadeUp}>
+                <Card className="shadow-card border-border/50 hover:shadow-elevated transition-all duration-300 group h-full">
+                  <CardContent className="p-6">
+                    <div className={cn("h-12 w-12 rounded-xl flex items-center justify-center bg-accent mb-4", service.color)}>
+                      <service.icon className="h-6 w-6" />
+                    </div>
+                    <h3 className="text-lg font-heading font-semibold text-foreground mb-2">{service.title}</h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed">{service.desc}</p>
+                  </CardContent>
+                </Card>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         </div>
       </section>
 
