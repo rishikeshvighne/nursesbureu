@@ -14,11 +14,6 @@ const navItems = [
   { to: "/admin/users", icon: Users, label: "Users" },
   { to: "/admin/ai-management", icon: Bot, label: "AI Management" },
   { to: "/admin/settings", icon: Settings, label: "Settings" },
-  { to: "/agencies", icon: Building2, label: "Agency Vetting" },
-  { to: "/help-desk", icon: TicketCheck, label: "Help Desk" },
-  { to: "/users", icon: Users, label: "Users" },
-  { to: "/ai-management", icon: Bot, label: "AI Management" },
-  { to: "/settings", icon: Settings, label: "Settings" },
 ];
 
 export default function AdminSidebar() {
