@@ -94,8 +94,8 @@ const App = () => (
               <Route path="/nurse/credentials" element={<ProtectedRoute allowedRoles={["nurse"]}><NurseCredentials /></ProtectedRoute>} />
               <Route path="/nurse/check-in" element={<ProtectedRoute allowedRoles={["nurse"]}><NurseCheckIn /></ProtectedRoute>} />
 
-              {/* Root redirect */}
-              <Route path="/" element={<Navigate to="/login" replace />} />
+              {/* Public landing */}
+              <Route path="/" element={<LandingPage />} />
 
               <Route path="*" element={<NotFound />} />
             </Routes>
