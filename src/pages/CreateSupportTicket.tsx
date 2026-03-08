@@ -335,7 +335,7 @@ export default function CreateSupportTicket() {
           </Card>
 
           {/* Existing tickets */}
-          {existingTickets.length > 0 && (
+          {allTickets.length > 0 && (
             <Card className="shadow-card border-border/50">
               <CardHeader>
                 <CardTitle className="text-base font-heading font-semibold flex items-center gap-2">
@@ -344,24 +344,82 @@ export default function CreateSupportTicket() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                {existingTickets.map(ticket => {
+                {allTickets.map(ticket => {
                   const sc = ticketStatusConfig[ticket.status];
                   return (
-                    <div key={ticket.id} className="flex items-center justify-between p-3 rounded-lg bg-accent/30 border border-border/50">
+                    <div
+                      key={ticket.id}
+                      className="flex items-center justify-between p-3 rounded-lg bg-accent/30 border border-border/50 cursor-pointer hover:bg-accent/50 transition-colors"
+                      onClick={() => { setViewingTicket(ticket); setReplyText(""); }}
+                    >
                       <div className="space-y-0.5 min-w-0 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="text-xs font-mono text-muted-foreground">{ticket.id}</span>
                           <Badge variant="outline" className={cn("text-[10px]", sc.className)}>{sc.label}</Badge>
+                          <span className="text-xs text-muted-foreground">{ticket.messages.length} messages</span>
                         </div>
                         <p className="text-sm font-medium text-foreground truncate">{ticket.subject}</p>
                         <p className="text-xs text-muted-foreground">{ticket.createdAt}</p>
                       </div>
+                      <MessageSquare className="h-4 w-4 text-muted-foreground shrink-0" />
                     </div>
                   );
                 })}
               </CardContent>
             </Card>
           )}
+
+          {/* Ticket Detail Dialog with Messaging */}
+          <Dialog open={!!viewingTicket} onOpenChange={() => setViewingTicket(null)}>
+            <DialogContent className="max-w-lg max-h-[80vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle className="font-heading">{viewingTicket?.subject}</DialogTitle>
+                <DialogDescription className="flex items-center gap-2">
+                  Ticket {viewingTicket?.id}
+                  {viewingTicket && (
+                    <Badge variant="outline" className={cn("text-[10px]", ticketStatusConfig[viewingTicket.status].className)}>
+                      {ticketStatusConfig[viewingTicket.status].label}
+                    </Badge>
+                  )}
+                </DialogDescription>
+              </DialogHeader>
+              {viewingTicket && (
+                <div className="space-y-4">
+                  {/* Messages */}
+                  <div className="space-y-3 max-h-[300px] overflow-y-auto p-3 rounded-lg bg-accent/30 border border-border/50">
+                    {viewingTicket.messages.map((msg) => (
+                      <div key={msg.id} className={cn("p-3 rounded-lg", msg.senderRole === "admin" ? "bg-primary/5 ml-4" : "bg-card mr-4")}>
+                        <div className="flex items-center justify-between mb-1">
+                          <p className="font-medium text-foreground text-xs flex items-center gap-1.5">
+                            {msg.sender}
+                            {msg.senderRole === "admin" && <Badge variant="secondary" className="text-[9px] px-1.5 py-0">Support</Badge>}
+                          </p>
+                          <p className="text-[10px] text-muted-foreground">{new Date(msg.timestamp).toLocaleString("en-IN")}</p>
+                        </div>
+                        <p className="text-sm text-muted-foreground">{msg.message}</p>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Reply */}
+                  {viewingTicket.status !== "resolved" && (
+                    <div className="flex gap-2">
+                      <Input
+                        placeholder="Type a reply…"
+                        value={replyText}
+                        onChange={(e) => setReplyText(e.target.value)}
+                        onKeyDown={(e) => e.key === "Enter" && handleReply()}
+                        className="flex-1"
+                      />
+                      <Button size="sm" onClick={handleReply} disabled={!replyText.trim()} className="gradient-primary border-0 text-primary-foreground">
+                        <Send className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </DialogContent>
+          </Dialog>
         </div>
       </div>
     </div>
