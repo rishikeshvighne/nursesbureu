@@ -1,12 +1,14 @@
-import { useState } from "react";
-import { Search, IndianRupee, TrendingUp, CheckCircle2, Clock, Loader2 } from "lucide-react";
+import { useState, useMemo } from "react";
+import { Search, IndianRupee, TrendingUp, CheckCircle2, Clock, Loader2, ChevronLeft, ChevronRight } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
 import AdminLayout from "@/components/AdminLayout";
 import { cn } from "@/lib/utils";
 import { usePayments } from "@/hooks/useSupabaseData";
+
+const PAGE_SIZE = 20;
 
 const paymentStatusConfig: Record<string, { label: string; className: string }> = {
   completed: { label: "Completed", className: "bg-success/10 text-success border-success/20" },
