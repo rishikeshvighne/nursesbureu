@@ -24,6 +24,11 @@ import AgencyDashboard from "./pages/AgencyDashboard";
 import StaffRoster from "./pages/StaffRoster";
 import AvailabilityCalendar from "./pages/AvailabilityCalendar";
 import EarningsPayouts from "./pages/EarningsPayouts";
+import NurseDashboard from "./pages/NurseDashboard";
+import NurseProfile from "./pages/NurseProfile";
+import NurseShifts from "./pages/NurseShifts";
+import NurseCredentials from "./pages/NurseCredentials";
+import NurseCheckIn from "./pages/NurseCheckIn";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
