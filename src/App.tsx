@@ -35,6 +35,9 @@ import NurseProfile from "./pages/NurseProfile";
 import NurseShifts from "./pages/NurseShifts";
 import NurseCredentials from "./pages/NurseCredentials";
 import NurseCheckIn from "./pages/NurseCheckIn";
+import AdminCareRequests from "./pages/AdminCareRequests";
+import AdminFinance from "./pages/AdminFinance";
+import BookingDetail from "./pages/BookingDetail";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
