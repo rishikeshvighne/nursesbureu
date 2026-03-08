@@ -11,6 +11,7 @@ const demoAccounts = [
   { label: "Admin", email: "admin@nursesportal.in", password: "admin123", desc: "Full platform access" },
   { label: "Patient Family", email: "suresh@family.in", password: "family123", desc: "Care request & booking" },
   { label: "Agency Manager", email: "meera@carefirst.in", password: "agency123", desc: "Roster & fulfillment" },
+  { label: "Nurse/Caregiver", email: "priya@nurse.in", password: "nurse123", desc: "Shifts, profile & check-in" },
 ];
 
 export default function LoginPage() {

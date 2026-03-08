@@ -38,6 +38,7 @@ export const roleHomePaths: Record<UserRole, string> = {
   admin: "/admin",
   b2c_family: "/family",
   b2b_manager: "/agency",
+  nurse: "/nurse",
 };
 
 export function AuthProvider({ children }: { children: ReactNode }) {
