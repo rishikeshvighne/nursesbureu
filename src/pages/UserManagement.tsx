@@ -82,7 +82,7 @@ export default function UserManagement() {
             {(["all", "admin", "b2c_family", "b2b_manager", "nurse"] as const).map((r) => (
               <button
                 key={r}
-                onClick={() => setRoleFilter(r)}
+                onClick={() => handleRoleFilter(r)}
                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                   roleFilter === r
                     ? "bg-primary text-primary-foreground"
