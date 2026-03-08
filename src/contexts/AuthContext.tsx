@@ -31,6 +31,7 @@ const mockUsers: (AuthUser & { password: string })[] = [
   { id: "U001", name: "Admin User", email: "admin@nursesportal.in", role: "admin", password: "admin123" },
   { id: "U002", name: "Suresh Rane", email: "suresh@family.in", role: "b2c_family", password: "family123" },
   { id: "U003", name: "Dr. Meera Kulkarni", email: "meera@carefirst.in", role: "b2b_manager", password: "agency123" },
+  { id: "U004", name: "Priya Nair", email: "priya@nurse.in", role: "nurse", password: "nurse123" },
 ];
 
 export const roleHomePaths: Record<UserRole, string> = {
