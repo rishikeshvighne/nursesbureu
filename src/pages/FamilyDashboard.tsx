@@ -104,7 +104,7 @@ export default function FamilyDashboard() {
             { icon: IndianRupee, title: "Billing & Payments", desc: "Invoices and receipts", action: () => navigate("/family/billing") },
             { icon: Star, title: "Ratings & Reviews", desc: "Rate completed care", action: () => navigate("/family/ratings") },
             { icon: Phone, title: "Emergency Contact", desc: "Reach our 24/7 helpline", action: () => {} },
-            { icon: FileText, title: "Support", desc: "Get help with bookings", action: () => {} },
+            { icon: FileText, title: "Support Ticket", desc: "Report an issue", action: () => navigate("/family/support") },
           ].map((item) => (
             <Card key={item.title} className="shadow-card border-border/50 hover:shadow-elevated transition-shadow cursor-pointer" onClick={item.action}>
               <CardContent className="p-5 text-center space-y-2">

@@ -29,6 +29,7 @@ import AvailabilityCalendar from "./pages/AvailabilityCalendar";
 import EarningsPayouts from "./pages/EarningsPayouts";
 import FulfillmentQueue from "./pages/FulfillmentQueue";
 import AgencyConfiguration from "./pages/AgencyConfiguration";
+import CreateSupportTicket from "./pages/CreateSupportTicket";
 import NurseDashboard from "./pages/NurseDashboard";
 import NurseProfile from "./pages/NurseProfile";
 import NurseShifts from "./pages/NurseShifts";
@@ -67,6 +68,7 @@ const App = () => (
               <Route path="/family/care-team" element={<ProtectedRoute allowedRoles={["b2c_family"]}><NotificationProvider><CareTeamView /></NotificationProvider></ProtectedRoute>} />
               <Route path="/family/billing" element={<ProtectedRoute allowedRoles={["b2c_family"]}><NotificationProvider><BillingPayments /></NotificationProvider></ProtectedRoute>} />
               <Route path="/family/ratings" element={<ProtectedRoute allowedRoles={["b2c_family"]}><NotificationProvider><RatingsReviews /></NotificationProvider></ProtectedRoute>} />
+              <Route path="/family/support" element={<ProtectedRoute allowedRoles={["b2c_family"]}><NotificationProvider><CreateSupportTicket /></NotificationProvider></ProtectedRoute>} />
 
               {/* B2B Agency routes */}
               <Route path="/agency" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><AgencyDashboard /></ProtectedRoute>} />
@@ -75,6 +77,7 @@ const App = () => (
               <Route path="/agency/earnings" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><EarningsPayouts /></ProtectedRoute>} />
               <Route path="/agency/queue" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><FulfillmentQueue /></ProtectedRoute>} />
               <Route path="/agency/config" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><AgencyConfiguration /></ProtectedRoute>} />
+              <Route path="/agency/support" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><CreateSupportTicket /></ProtectedRoute>} />
 
               {/* Nurse/Caregiver routes */}
               <Route path="/nurse" element={<ProtectedRoute allowedRoles={["nurse"]}><NurseDashboard /></ProtectedRoute>} />

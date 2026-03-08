@@ -1,6 +1,6 @@
 import { 
   Users, CalendarDays, ClipboardCheck, TrendingUp,
-  UserPlus, Bell, MapPin, IndianRupee, Settings2
+  UserPlus, Bell, MapPin, IndianRupee, Settings2, TicketCheck
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -107,13 +107,14 @@ export default function AgencyDashboard() {
         </Card>
 
           {/* Quick Links */}
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
           {[
             { icon: ClipboardCheck, title: "Fulfillment Queue", desc: "View & accept requests", action: () => navigate("/agency/queue") },
             { icon: Users, title: "Staff Roster", desc: "Manage your caregivers", action: () => navigate("/agency/staff") },
             { icon: CalendarDays, title: "Availability Calendar", desc: "Update caregiver schedules", action: () => navigate("/agency/calendar") },
             { icon: IndianRupee, title: "Earnings & Payouts", desc: "View financial summary", action: () => navigate("/agency/earnings") },
             { icon: Settings2, title: "Configuration", desc: "Service area & rates", action: () => navigate("/agency/config") },
+            { icon: TicketCheck, title: "Support Ticket", desc: "Report an issue", action: () => navigate("/agency/support") },
           ].map((item) => (
             <Card key={item.title} className="shadow-card border-border/50 hover:shadow-elevated transition-shadow cursor-pointer" onClick={item.action}>
               <CardContent className="p-5 text-center space-y-2">
