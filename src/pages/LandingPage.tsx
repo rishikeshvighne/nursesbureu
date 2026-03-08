@@ -3,6 +3,7 @@ import { HeartPulse, Shield, Clock, Star, Users, MapPin, Phone, ArrowRight, Chec
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import heroBanner from "@/assets/hero-banner.jpg";
 
 const services = [
   { icon: Home, title: "Elderly Care", desc: "Daily assistance, mobility support, medication management, and compassionate companionship for your loved ones at home.", color: "text-primary" },
@@ -66,38 +67,50 @@ export default function LandingPage() {
       {/* Hero Section */}
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-info/5" />
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-32">
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 text-primary text-sm font-medium mb-6">
-              <Shield className="h-3.5 w-3.5" />
-              Trusted by 2,000+ Pune Families
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-28">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <div>
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 text-primary text-sm font-medium mb-6">
+                <Shield className="h-3.5 w-3.5" />
+                Trusted by 2,000+ Pune Families
+              </div>
+              <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading font-bold text-foreground leading-tight">
+                Professional Home Nursing Care in{" "}
+                <span className="text-primary">Pune</span>
+              </h1>
+              <p className="mt-6 text-lg md:text-xl text-muted-foreground max-w-2xl leading-relaxed">
+                Connect with verified caregivers and nursing agencies for elderly care, post-surgery recovery, chronic illness management, and more — all from the comfort of your home.
+              </p>
+              <div className="mt-8 flex flex-col sm:flex-row gap-4">
+                <Link to="/signup">
+                  <Button size="lg" className="gradient-primary border-0 text-primary-foreground text-base px-8 h-12">
+                    Book a Caregiver <ArrowRight className="ml-2 h-5 w-5" />
+                  </Button>
+                </Link>
+                <a href="tel:+919876543210">
+                  <Button size="lg" variant="outline" className="text-base px-8 h-12">
+                    <Phone className="mr-2 h-5 w-5" /> Call Us Now
+                  </Button>
+                </a>
+              </div>
+              <div className="mt-10 flex items-center gap-6 flex-wrap">
+                {stats.map((s) => (
+                  <div key={s.label} className="text-center">
+                    <p className="text-2xl font-heading font-bold text-foreground">{s.value}</p>
+                    <p className="text-xs text-muted-foreground">{s.label}</p>
+                  </div>
+                ))}
+              </div>
             </div>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading font-bold text-foreground leading-tight">
-              Professional Home Nursing Care in{" "}
-              <span className="text-primary">Pune</span>
-            </h1>
-            <p className="mt-6 text-lg md:text-xl text-muted-foreground max-w-2xl leading-relaxed">
-              Connect with verified caregivers and nursing agencies for elderly care, post-surgery recovery, chronic illness management, and more — all from the comfort of your home.
-            </p>
-            <div className="mt-8 flex flex-col sm:flex-row gap-4">
-              <Link to="/signup">
-                <Button size="lg" className="gradient-primary border-0 text-primary-foreground text-base px-8 h-12">
-                  Book a Caregiver <ArrowRight className="ml-2 h-5 w-5" />
-                </Button>
-              </Link>
-              <a href="tel:+919876543210">
-                <Button size="lg" variant="outline" className="text-base px-8 h-12">
-                  <Phone className="mr-2 h-5 w-5" /> Call Us Now
-                </Button>
-              </a>
-            </div>
-            <div className="mt-10 flex items-center gap-6 flex-wrap">
-              {stats.map((s) => (
-                <div key={s.label} className="text-center">
-                  <p className="text-2xl font-heading font-bold text-foreground">{s.value}</p>
-                  <p className="text-xs text-muted-foreground">{s.label}</p>
-                </div>
-              ))}
+            <div className="hidden lg:block">
+              <img
+                src={heroBanner}
+                alt="Professional caregiver providing compassionate home nursing care to an elderly patient in Pune"
+                className="rounded-2xl shadow-elevated object-cover w-full h-[480px]"
+                loading="eager"
+                width={960}
+                height={480}
+              />
             </div>
           </div>
         </div>
