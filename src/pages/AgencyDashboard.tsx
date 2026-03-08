@@ -106,9 +106,10 @@ export default function AgencyDashboard() {
           </CardContent>
         </Card>
 
-        {/* Quick Links */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {/* Quick Links */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
+            { icon: ClipboardCheck, title: "Fulfillment Queue", desc: "View & accept requests", action: () => navigate("/agency/queue") },
             { icon: Users, title: "Staff Roster", desc: "Manage your caregivers", action: () => navigate("/agency/staff") },
             { icon: CalendarDays, title: "Availability Calendar", desc: "Update caregiver schedules", action: () => navigate("/agency/calendar") },
             { icon: IndianRupee, title: "Earnings & Payouts", desc: "View financial summary", action: () => navigate("/agency/earnings") },
