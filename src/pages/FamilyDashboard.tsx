@@ -25,8 +25,9 @@ export default function FamilyDashboard() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Top bar */}
-      <header className="border-b border-border bg-card px-4 md:px-8 py-4">
+      <UserHeader />
+      {/* Sub header */}
+      <div className="border-b border-border bg-card px-4 md:px-8 py-4">
         <div className="max-w-5xl mx-auto flex items-center justify-between">
           <div>
             <h1 className="text-xl font-heading font-bold text-foreground">Welcome, {user?.name?.split(" ")[0]}</h1>
@@ -36,7 +37,7 @@ export default function FamilyDashboard() {
             <Plus className="h-4 w-4 mr-2" />New Care Request
           </Button>
         </div>
-      </header>
+      </div>
 
       <div className="max-w-5xl mx-auto p-4 md:p-8 space-y-6">
         {/* Quick Stats */}
