@@ -19,6 +19,8 @@ const paymentStatusConfig: Record<string, { label: string; className: string }> 
 export default function AdminFinance() {
   const { data: payments, isLoading } = usePayments();
   const [paySearch, setPaySearch] = useState("");
+  const [page, setPage] = useState(1);
+  const handleSearch = (v: string) => { setPaySearch(v); setPage(1); };
 
   const fmt = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
