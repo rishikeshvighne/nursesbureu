@@ -18,7 +18,14 @@ const navItems = [
 
 export default function AdminSidebar() {
   const { collapsed, setCollapsed, mobileOpen, setMobileOpen, isMobile } = useSidebarState();
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const location = useLocation();
+
+  const handleLogout = () => {
+    logout();
+    navigate("/login", { replace: true });
+  };
 
   // Close mobile menu on navigation
   const handleNavClick = () => {
