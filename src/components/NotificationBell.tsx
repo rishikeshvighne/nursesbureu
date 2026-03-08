@@ -49,7 +49,7 @@ export default function NotificationBell() {
       </Button>
 
       {open && (
-        <div className="absolute right-0 top-11 w-80 bg-card border border-border rounded-xl shadow-elevated z-50 overflow-hidden">
+        <div className="absolute right-0 sm:right-0 top-11 w-[calc(100vw-2rem)] sm:w-80 max-w-80 bg-card border border-border rounded-xl shadow-elevated z-50 overflow-hidden -mr-2 sm:mr-0">
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 border-b border-border">
             <span className="text-sm font-heading font-semibold text-foreground">Notifications</span>
