@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import UserHeader from "@/components/UserHeader";
-import { mockCaregivers } from "@/pages/StaffRoster";
+import { useMyAgency, useCaregivers } from "@/hooks/useSupabaseData";
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
