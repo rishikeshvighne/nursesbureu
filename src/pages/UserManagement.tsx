@@ -36,11 +36,19 @@ export default function UserManagement() {
     role: roleMap.get(p.user_id) || ("b2c_family" as AppRole),
   }));
 
-  const filtered = users.filter((u) => {
+  const filtered = useMemo(() => users.filter((u) => {
     const matchesSearch = !search.trim() || u.full_name.toLowerCase().includes(search.toLowerCase()) || (u.phone || "").includes(search);
     const matchesRole = roleFilter === "all" || u.role === roleFilter;
     return matchesSearch && matchesRole;
-  });
+  }), [users, search, roleFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const paginated = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
+  // Reset page when filters change
+  const handleSearch = (v: string) => { setSearch(v); setPage(1); };
+  const handleRoleFilter = (r: "all" | AppRole) => { setRoleFilter(r); setPage(1); };
 
   if (isLoading) {
     return (
