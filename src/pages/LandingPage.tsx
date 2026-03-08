@@ -118,7 +118,7 @@ export default function LandingPage() {
                 ))}
               </div>
             </motion.div>
-            <div className="hidden lg:block">
+            <motion.div className="hidden lg:block" initial="hidden" whileInView="visible" viewport={{ once: true }} variants={scaleIn}>
               <img
                 src={heroBanner}
                 alt="Professional caregiver providing compassionate home nursing care to an elderly patient in Pune"
@@ -127,7 +127,7 @@ export default function LandingPage() {
                 width={960}
                 height={480}
               />
-            </div>
+            </motion.div>
           </div>
         </div>
       </section>
