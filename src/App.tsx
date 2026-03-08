@@ -35,6 +35,9 @@ import NurseProfile from "./pages/NurseProfile";
 import NurseShifts from "./pages/NurseShifts";
 import NurseCredentials from "./pages/NurseCredentials";
 import NurseCheckIn from "./pages/NurseCheckIn";
+import AdminCareRequests from "./pages/AdminCareRequests";
+import AdminFinance from "./pages/AdminFinance";
+import BookingDetail from "./pages/BookingDetail";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -56,7 +59,9 @@ const App = () => (
               {/* Admin routes */}
               <Route path="/admin" element={<ProtectedRoute allowedRoles={["admin"]}><Dashboard /></ProtectedRoute>} />
               <Route path="/admin/agencies" element={<ProtectedRoute allowedRoles={["admin"]}><AgencyVetting /></ProtectedRoute>} />
+              <Route path="/admin/requests" element={<ProtectedRoute allowedRoles={["admin"]}><AdminCareRequests /></ProtectedRoute>} />
               <Route path="/admin/help-desk" element={<ProtectedRoute allowedRoles={["admin"]}><HelpDesk /></ProtectedRoute>} />
+              <Route path="/admin/finance" element={<ProtectedRoute allowedRoles={["admin"]}><AdminFinance /></ProtectedRoute>} />
               <Route path="/admin/users" element={<ProtectedRoute allowedRoles={["admin"]}><UserManagement /></ProtectedRoute>} />
               <Route path="/admin/ai-management" element={<ProtectedRoute allowedRoles={["admin"]}><AIManagement /></ProtectedRoute>} />
               <Route path="/admin/settings" element={<ProtectedRoute allowedRoles={["admin"]}><SettingsPage /></ProtectedRoute>} />
@@ -69,6 +74,7 @@ const App = () => (
               <Route path="/family/billing" element={<ProtectedRoute allowedRoles={["b2c_family"]}><NotificationProvider><BillingPayments /></NotificationProvider></ProtectedRoute>} />
               <Route path="/family/ratings" element={<ProtectedRoute allowedRoles={["b2c_family"]}><NotificationProvider><RatingsReviews /></NotificationProvider></ProtectedRoute>} />
               <Route path="/family/support" element={<ProtectedRoute allowedRoles={["b2c_family"]}><NotificationProvider><CreateSupportTicket /></NotificationProvider></ProtectedRoute>} />
+              <Route path="/family/bookings/:id" element={<ProtectedRoute allowedRoles={["b2c_family"]}><NotificationProvider><BookingDetail /></NotificationProvider></ProtectedRoute>} />
 
               {/* B2B Agency routes */}
               <Route path="/agency" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><AgencyDashboard /></ProtectedRoute>} />

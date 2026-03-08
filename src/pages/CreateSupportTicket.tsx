@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowLeft, Send, Paperclip, Link, AlertCircle,
-  CheckCircle2, TicketCheck, Upload
+  CheckCircle2, TicketCheck, Upload, MessageSquare
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -10,10 +10,19 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { toast } from "@/components/ui/sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import UserHeader from "@/components/UserHeader";
+
+interface TicketMessage {
+  id: string;
+  sender: string;
+  senderRole: "user" | "admin";
+  message: string;
+  timestamp: string;
+}
 
 interface ExistingTicket {
   id: string;
@@ -21,6 +30,7 @@ interface ExistingTicket {
   status: "open" | "in_progress" | "resolved";
   createdAt: string;
   category: string;
+  messages: TicketMessage[];
 }
 
 const ticketStatusConfig = {
@@ -63,13 +73,26 @@ const agencyCategories = [
 ];
 
 const familyTickets: ExistingTicket[] = [
-  { id: "TK001", subject: "Caregiver did not arrive for morning shift", status: "open", createdAt: "8 Mar 2026", category: "service_quality" },
-  { id: "TK002", subject: "Incorrect billing amount on invoice #1204", status: "in_progress", createdAt: "7 Mar 2026", category: "billing" },
+  { id: "TK001", subject: "Caregiver did not arrive for morning shift", status: "open", createdAt: "8 Mar 2026", category: "service_quality", messages: [
+    { id: "m1", sender: "Suresh Rane", senderRole: "user", message: "My caregiver was supposed to arrive at 7 AM but hasn't shown up.", timestamp: "2026-03-08T08:30:00" },
+    { id: "m2", sender: "Support Team", senderRole: "admin", message: "We apologize for the inconvenience. We are contacting the agency to arrange a replacement.", timestamp: "2026-03-08T09:00:00" },
+  ]},
+  { id: "TK002", subject: "Incorrect billing amount on invoice #1204", status: "in_progress", createdAt: "7 Mar 2026", category: "billing", messages: [
+    { id: "m1", sender: "Sneha Deshpande", senderRole: "user", message: "I was charged ₹22,500 but my booking was only for ₹15,000.", timestamp: "2026-03-07T14:15:00" },
+    { id: "m2", sender: "Support Team", senderRole: "admin", message: "We're reviewing the invoice. Please allow 24 hours for investigation.", timestamp: "2026-03-07T16:00:00" },
+    { id: "m3", sender: "Sneha Deshpande", senderRole: "user", message: "Thank you, please update me once resolved.", timestamp: "2026-03-07T17:00:00" },
+  ]},
 ];
 
 const agencyTickets: ExistingTicket[] = [
-  { id: "TK003", subject: "Need to reschedule weekly visits", status: "in_progress", createdAt: "6 Mar 2026", category: "scheduling" },
-  { id: "TK005", subject: "Request for additional caregiver credentials", status: "resolved", createdAt: "4 Mar 2026", category: "general" },
+  { id: "TK003", subject: "Need to reschedule weekly visits", status: "in_progress", createdAt: "6 Mar 2026", category: "scheduling", messages: [
+    { id: "m1", sender: "Priya Patil", senderRole: "user", message: "We need to shift the Wednesday visits to Thursday for next 3 weeks.", timestamp: "2026-03-06T10:00:00" },
+    { id: "m2", sender: "Support Team", senderRole: "admin", message: "Noted. We'll update the schedule and notify the families.", timestamp: "2026-03-07T09:30:00" },
+  ]},
+  { id: "TK005", subject: "Request for additional caregiver credentials", status: "resolved", createdAt: "4 Mar 2026", category: "general", messages: [
+    { id: "m1", sender: "Rajesh Deshmukh", senderRole: "user", message: "Can we add GNM certification for our new staff members?", timestamp: "2026-03-04T11:20:00" },
+    { id: "m2", sender: "Support Team", senderRole: "admin", message: "Credentials section updated. Your staff can now upload GNM certificates.", timestamp: "2026-03-06T14:00:00" },
+  ]},
 ];
 
 const priorityOptions = [
@@ -87,7 +110,7 @@ export default function CreateSupportTicket() {
   const backPath = isFamily ? "/family" : "/agency";
   const categories = isFamily ? familyCategories : agencyCategories;
   const bookings = isFamily ? familyBookings : agencyBookings;
-  const existingTickets = isFamily ? familyTickets : agencyTickets;
+  const [allTickets, setAllTickets] = useState(isFamily ? familyTickets : agencyTickets);
 
   // Form state
   const [subject, setSubject] = useState("");
@@ -97,6 +120,8 @@ export default function CreateSupportTicket() {
   const [description, setDescription] = useState("");
   const [attachmentName, setAttachmentName] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [viewingTicket, setViewingTicket] = useState<ExistingTicket | null>(null);
+  const [replyText, setReplyText] = useState("");
 
   // Validation
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -141,6 +166,22 @@ export default function CreateSupportTicket() {
       setAttachmentName("");
       setErrors({});
     }, 800);
+  };
+
+  const handleReply = () => {
+    if (!replyText.trim() || !viewingTicket) return;
+    const newMsg: TicketMessage = {
+      id: `m${viewingTicket.messages.length + 1}`,
+      sender: user?.name || "You",
+      senderRole: "user",
+      message: replyText.trim(),
+      timestamp: new Date().toISOString(),
+    };
+    const updated = { ...viewingTicket, messages: [...viewingTicket.messages, newMsg] };
+    setViewingTicket(updated);
+    setAllTickets((prev) => prev.map((t) => t.id === updated.id ? updated : t));
+    setReplyText("");
+    toast.success("Reply sent!");
   };
 
   return (
@@ -295,7 +336,7 @@ export default function CreateSupportTicket() {
           </Card>
 
           {/* Existing tickets */}
-          {existingTickets.length > 0 && (
+          {allTickets.length > 0 && (
             <Card className="shadow-card border-border/50">
               <CardHeader>
                 <CardTitle className="text-base font-heading font-semibold flex items-center gap-2">
@@ -304,24 +345,82 @@ export default function CreateSupportTicket() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                {existingTickets.map(ticket => {
+                {allTickets.map(ticket => {
                   const sc = ticketStatusConfig[ticket.status];
                   return (
-                    <div key={ticket.id} className="flex items-center justify-between p-3 rounded-lg bg-accent/30 border border-border/50">
+                    <div
+                      key={ticket.id}
+                      className="flex items-center justify-between p-3 rounded-lg bg-accent/30 border border-border/50 cursor-pointer hover:bg-accent/50 transition-colors"
+                      onClick={() => { setViewingTicket(ticket); setReplyText(""); }}
+                    >
                       <div className="space-y-0.5 min-w-0 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="text-xs font-mono text-muted-foreground">{ticket.id}</span>
                           <Badge variant="outline" className={cn("text-[10px]", sc.className)}>{sc.label}</Badge>
+                          <span className="text-xs text-muted-foreground">{ticket.messages.length} messages</span>
                         </div>
                         <p className="text-sm font-medium text-foreground truncate">{ticket.subject}</p>
                         <p className="text-xs text-muted-foreground">{ticket.createdAt}</p>
                       </div>
+                      <MessageSquare className="h-4 w-4 text-muted-foreground shrink-0" />
                     </div>
                   );
                 })}
               </CardContent>
             </Card>
           )}
+
+          {/* Ticket Detail Dialog with Messaging */}
+          <Dialog open={!!viewingTicket} onOpenChange={() => setViewingTicket(null)}>
+            <DialogContent className="max-w-lg max-h-[80vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle className="font-heading">{viewingTicket?.subject}</DialogTitle>
+                <DialogDescription className="flex items-center gap-2">
+                  Ticket {viewingTicket?.id}
+                  {viewingTicket && (
+                    <Badge variant="outline" className={cn("text-[10px]", ticketStatusConfig[viewingTicket.status].className)}>
+                      {ticketStatusConfig[viewingTicket.status].label}
+                    </Badge>
+                  )}
+                </DialogDescription>
+              </DialogHeader>
+              {viewingTicket && (
+                <div className="space-y-4">
+                  {/* Messages */}
+                  <div className="space-y-3 max-h-[300px] overflow-y-auto p-3 rounded-lg bg-accent/30 border border-border/50">
+                    {viewingTicket.messages.map((msg) => (
+                      <div key={msg.id} className={cn("p-3 rounded-lg", msg.senderRole === "admin" ? "bg-primary/5 ml-4" : "bg-card mr-4")}>
+                        <div className="flex items-center justify-between mb-1">
+                          <p className="font-medium text-foreground text-xs flex items-center gap-1.5">
+                            {msg.sender}
+                            {msg.senderRole === "admin" && <Badge variant="secondary" className="text-[9px] px-1.5 py-0">Support</Badge>}
+                          </p>
+                          <p className="text-[10px] text-muted-foreground">{new Date(msg.timestamp).toLocaleString("en-IN")}</p>
+                        </div>
+                        <p className="text-sm text-muted-foreground">{msg.message}</p>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Reply */}
+                  {viewingTicket.status !== "resolved" && (
+                    <div className="flex gap-2">
+                      <Input
+                        placeholder="Type a reply…"
+                        value={replyText}
+                        onChange={(e) => setReplyText(e.target.value)}
+                        onKeyDown={(e) => e.key === "Enter" && handleReply()}
+                        className="flex-1"
+                      />
+                      <Button size="sm" onClick={handleReply} disabled={!replyText.trim()} className="gradient-primary border-0 text-primary-foreground">
+                        <Send className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </DialogContent>
+          </Dialog>
         </div>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Check, Stethoscope, Calendar, User, MapPin, ClipboardCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Stethoscope, Calendar, User, MapPin, ClipboardCheck, Star, Search, SlidersHorizontal } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,6 +22,28 @@ const STEPS = [
   { id: 2, label: "Patient", icon: User },
   { id: 3, label: "Location", icon: MapPin },
   { id: 4, label: "Review", icon: ClipboardCheck },
+  { id: 5, label: "Match", icon: Star },
+];
+
+interface MatchedProvider {
+  id: string;
+  name: string;
+  agency: string;
+  specialization: string;
+  rating: number;
+  reviews: number;
+  hourlyRate: number;
+  distance: string;
+  available: boolean;
+  qualification: string;
+}
+
+const mockProviders: MatchedProvider[] = [
+  { id: "NR001", name: "Sunita Rane", agency: "Sahyadri Nursing Bureau", specialization: "Post-Surgery Care", rating: 4.8, reviews: 42, hourlyRate: 350, distance: "2.3 km", available: true, qualification: "GNM Nursing" },
+  { id: "NR002", name: "Asha Patil", agency: "MedConnect Services", specialization: "Elderly Care", rating: 4.5, reviews: 28, hourlyRate: 300, distance: "3.1 km", available: true, qualification: "ANM Nursing" },
+  { id: "NR003", name: "Kavita Deshpande", agency: "Pune HomeCare Solutions", specialization: "Chronic Illness", rating: 4.9, reviews: 56, hourlyRate: 400, distance: "4.5 km", available: true, qualification: "BSc Nursing" },
+  { id: "NR004", name: "Meena Shinde", agency: "CareFirst Nursing Services", specialization: "Palliative Care", rating: 4.3, reviews: 18, hourlyRate: 280, distance: "5.2 km", available: false, qualification: "GNM Nursing" },
+  { id: "NR005", name: "Rekha Joshi", agency: "Sahyadri Nursing Bureau", specialization: "Mother & Baby Care", rating: 4.7, reviews: 35, hourlyRate: 320, distance: "1.8 km", available: true, qualification: "BSc Nursing" },
 ];
 
 const SERVICE_TYPES = [
@@ -108,12 +130,31 @@ export default function CareRequestWizard() {
   };
 
   const next = () => {
-    if (validateStep()) setStep((s) => Math.min(s + 1, 4));
+    if (validateStep()) setStep((s) => Math.min(s + 1, 5));
   };
   const prev = () => setStep((s) => Math.max(s - 1, 0));
 
+  const [sortBy, setSortBy] = useState<"rating" | "price" | "distance">("rating");
+  const [selectedProvider, setSelectedProvider] = useState<string>("");
+
+  const sortedProviders = [...mockProviders].filter((p) => p.available).sort((a, b) => {
+    if (sortBy === "rating") return b.rating - a.rating;
+    if (sortBy === "price") return a.hourlyRate - b.hourlyRate;
+    return parseFloat(a.distance) - parseFloat(b.distance);
+  });
+
   const submit = () => {
-    toast({ title: "Care Request Submitted!", description: "We'll match you with a caregiver within 24 hours." });
+    if (step === 4) {
+      // Move to matchmaking step
+      next();
+      return;
+    }
+    if (!selectedProvider) {
+      toast({ title: "Please select a provider", variant: "destructive" });
+      return;
+    }
+    const provider = mockProviders.find((p) => p.id === selectedProvider);
+    toast({ title: "Booking Confirmed!", description: `${provider?.name} from ${provider?.agency} has been booked.` });
     navigate("/family");
   };
 
@@ -451,6 +492,72 @@ export default function CareRequestWizard() {
               </div>
             )}
 
+            {/* Step 5: Matchmaking Results */}
+            {step === 5 && (
+              <div className="space-y-5">
+                <div>
+                  <h2 className="text-lg font-heading font-semibold text-foreground">Matched Providers</h2>
+                  <p className="text-sm text-muted-foreground mt-1">Select a caregiver to confirm your booking</p>
+                </div>
+
+                {/* Sort Controls */}
+                <div className="flex items-center gap-3">
+                  <SlidersHorizontal className="h-4 w-4 text-muted-foreground" />
+                  <span className="text-sm text-muted-foreground">Sort by:</span>
+                  {(["rating", "price", "distance"] as const).map((s) => (
+                    <button
+                      key={s}
+                      onClick={() => setSortBy(s)}
+                      className={cn(
+                        "px-3 py-1 rounded-full text-xs font-medium transition-colors",
+                        sortBy === s ? "bg-primary text-primary-foreground" : "bg-accent text-muted-foreground hover:bg-accent/80"
+                      )}
+                    >
+                      {s.charAt(0).toUpperCase() + s.slice(1)}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Provider Cards */}
+                <div className="space-y-3">
+                  {sortedProviders.map((provider) => (
+                    <div
+                      key={provider.id}
+                      onClick={() => setSelectedProvider(provider.id)}
+                      className={cn(
+                        "p-4 rounded-lg border cursor-pointer transition-all",
+                        selectedProvider === provider.id
+                          ? "border-primary bg-primary/5 ring-1 ring-primary/20"
+                          : "border-border hover:border-primary/40"
+                      )}
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-start gap-3 flex-1">
+                          <div className="h-10 w-10 rounded-full gradient-primary flex items-center justify-center shrink-0">
+                            <User className="h-5 w-5 text-primary-foreground" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="font-medium text-foreground">{provider.name}</p>
+                            <p className="text-xs text-muted-foreground">{provider.agency} · {provider.qualification}</p>
+                            <p className="text-xs text-muted-foreground mt-0.5">{provider.specialization} · {provider.distance}</p>
+                            <div className="flex items-center gap-1 mt-1">
+                              <Star className="h-3.5 w-3.5 text-warning fill-warning" />
+                              <span className="text-xs font-medium">{provider.rating}</span>
+                              <span className="text-xs text-muted-foreground">({provider.reviews} reviews)</span>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-lg font-bold text-foreground">₹{provider.hourlyRate}</p>
+                          <p className="text-xs text-muted-foreground">/hour</p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Navigation */}
             <div className="flex items-center justify-between mt-8 pt-6 border-t border-border">
               <Button variant="outline" onClick={prev} disabled={step === 0}>
@@ -460,9 +567,13 @@ export default function CareRequestWizard() {
                 <Button onClick={next} className="gradient-primary border-0 text-primary-foreground">
                   Next <ArrowRight className="h-4 w-4 ml-1" />
                 </Button>
-              ) : (
+              ) : step === 4 ? (
                 <Button onClick={submit} className="gradient-primary border-0 text-primary-foreground">
-                  <Check className="h-4 w-4 mr-1" /> Submit Request
+                  <Search className="h-4 w-4 mr-1" /> Find Matches
+                </Button>
+              ) : (
+                <Button onClick={submit} disabled={!selectedProvider} className="gradient-primary border-0 text-primary-foreground">
+                  <Check className="h-4 w-4 mr-1" /> Confirm Booking & Pay
                 </Button>
               )}
             </div>
