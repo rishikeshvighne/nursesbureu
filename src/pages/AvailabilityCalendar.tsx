@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import UserHeader from "@/components/UserHeader";
-import { mockCaregivers } from "@/pages/StaffRoster";
+import { useMyAgency, useCaregivers } from "@/hooks/useSupabaseData";
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -22,7 +22,7 @@ const shiftConfig: Record<ShiftType, { label: string; short: string; className: 
 };
 
 // Generate mock schedule data
-const generateSchedule = (): Record<string, ShiftType[]> => {
+const generateSchedule = (caregiverList: any[]): Record<string, ShiftType[]> => {
   const patterns: ShiftType[][] = [
     ["morning", "morning", "morning", "morning", "morning", "off", "off"],
     ["night", "night", "night", "off", "night", "night", "off"],
@@ -34,7 +34,7 @@ const generateSchedule = (): Record<string, ShiftType[]> => {
     ["morning", "morning", "off", "morning", "morning", "morning", "off"],
   ];
   const schedule: Record<string, ShiftType[]> = {};
-  mockCaregivers.forEach((cg, i) => {
+  caregiverList.forEach((cg, i) => {
     schedule[cg.id] = cg.status === "on_leave"
       ? Array(7).fill("leave")
       : patterns[i % patterns.length];
@@ -56,12 +56,14 @@ const weekDates = (offset: number): string[] => {
 export default function AvailabilityCalendar() {
   const navigate = useNavigate();
   const [weekOffset, setWeekOffset] = useState(0);
-  const schedule = generateSchedule();
+  const { data: agency } = useMyAgency();
+  const { data: caregiversData } = useCaregivers(agency?.id);
+  const caregiverList = caregiversData || [];
+  const schedule = generateSchedule(caregiverList);
   const dates = weekDates(weekOffset);
 
   const weekLabel = `${dates[0]} – ${dates[6]}`;
 
-  // Count available per day
   const dayCounts = DAYS.map((_, di) =>
     Object.values(schedule).filter((s) => s[di] !== "off" && s[di] !== "leave").length
   );
@@ -127,18 +129,18 @@ export default function AvailabilityCalendar() {
                 </tr>
               </thead>
               <tbody>
-                {mockCaregivers.map((cg) => {
+                {caregiverList.map((cg) => {
                   const shifts = schedule[cg.id];
                   return (
                     <tr key={cg.id} className="border-b border-border/50 hover:bg-accent/20">
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
                           <div className="h-7 w-7 rounded-full bg-primary/10 flex items-center justify-center text-primary font-heading font-bold text-[10px] shrink-0">
-                            {cg.name.split(" ").map((n) => n[0]).join("")}
+                            {cg.full_name.split(" ").map((n: string) => n[0]).join("").slice(0, 2)}
                           </div>
                           <div>
-                            <p className="text-sm font-medium text-foreground leading-tight">{cg.name}</p>
-                            <p className="text-[10px] text-muted-foreground">{cg.specialization}</p>
+                            <p className="text-sm font-medium text-foreground leading-tight">{cg.full_name}</p>
+                            <p className="text-[10px] text-muted-foreground">{cg.designation}</p>
                           </div>
                         </div>
                       </td>
@@ -151,7 +153,7 @@ export default function AvailabilityCalendar() {
                                 "mx-auto h-8 w-12 rounded-md border flex items-center justify-center text-xs font-bold cursor-default transition-colors",
                                 cfg.className
                               )}
-                              title={`${cg.name} – ${cfg.label}`}
+                              title={`${cg.full_name} – ${cfg.label}`}
                             >
                               {cfg.short}
                             </div>
@@ -171,7 +173,7 @@ export default function AvailabilityCalendar() {
                         "text-xs font-bold",
                         count >= 5 ? "text-success" : count >= 3 ? "text-warning" : "text-destructive"
                       )}>
-                        {count}/{mockCaregivers.length}
+                        {count}/{caregiverList.length}
                       </span>
                     </td>
                   ))}

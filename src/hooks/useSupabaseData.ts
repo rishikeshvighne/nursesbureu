@@ -19,6 +19,24 @@ export function useAgencies() {
   });
 }
 
+export function useMyAgency() {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ["my_agency", user?.id],
+    queryFn: async () => {
+      if (!user) return null;
+      const { data, error } = await supabase
+        .from("agencies")
+        .select("*")
+        .eq("manager_user_id", user.id)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!user,
+  });
+}
+
 export function useUpdateAgencyStatus() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -32,6 +50,63 @@ export function useUpdateAgencyStatus() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["agencies"] });
       toast({ title: "Agency status updated" });
+    },
+    onError: (err: Error) => {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    },
+  });
+}
+
+// ============ AGENCY CONFIG ============
+
+export function useAgencyConfig(agencyId?: string) {
+  return useQuery({
+    queryKey: ["agency_config", agencyId],
+    queryFn: async () => {
+      if (!agencyId) return null;
+      const { data, error } = await supabase
+        .from("agency_config")
+        .select("*")
+        .eq("agency_id", agencyId)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!agencyId,
+  });
+}
+
+export function useUpsertAgencyConfig() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (configData: {
+      agency_id: string;
+      rate_card?: any;
+      operating_hours?: any;
+      auto_accept_enabled?: boolean;
+    }) => {
+      const { data: existing } = await supabase
+        .from("agency_config")
+        .select("id")
+        .eq("agency_id", configData.agency_id)
+        .maybeSingle();
+
+      if (existing) {
+        const { error } = await supabase
+          .from("agency_config")
+          .update(configData)
+          .eq("agency_id", configData.agency_id);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase
+          .from("agency_config")
+          .insert(configData);
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["agency_config"] });
+      toast({ title: "Configuration saved" });
     },
     onError: (err: Error) => {
       toast({ title: "Error", description: err.message, variant: "destructive" });
@@ -187,6 +262,46 @@ export function useUpdateTicketStatus() {
   });
 }
 
+// ============ TICKET MESSAGES ============
+
+export function useTicketMessages(ticketId?: string) {
+  return useQuery({
+    queryKey: ["ticket_messages", ticketId],
+    queryFn: async () => {
+      if (!ticketId) return [];
+      const { data, error } = await supabase
+        .from("support_ticket_messages")
+        .select("*")
+        .eq("ticket_id", ticketId)
+        .order("created_at", { ascending: true });
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!ticketId,
+  });
+}
+
+export function useCreateTicketMessage() {
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
+
+  return useMutation({
+    mutationFn: async ({ ticketId, message }: { ticketId: string; message: string }) => {
+      if (!user) throw new Error("Not authenticated");
+      const { error } = await supabase
+        .from("support_ticket_messages")
+        .insert({ ticket_id: ticketId, sender_user_id: user.id, message });
+      if (error) throw error;
+    },
+    onSuccess: (_, { ticketId }) => {
+      queryClient.invalidateQueries({ queryKey: ["ticket_messages", ticketId] });
+    },
+    onError: (err: Error) => {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    },
+  });
+}
+
 // ============ CAREGIVERS ============
 
 export function useCaregivers(agencyId?: string) {
@@ -329,7 +444,7 @@ export function useProfile(userId?: string) {
         .from("profiles")
         .select("*")
         .eq("user_id", userId)
-        .single();
+        .maybeSingle();
       if (error) throw error;
       return data;
     },
@@ -350,6 +465,29 @@ export function useUpdateProfile() {
     onSuccess: (_, { userId }) => {
       queryClient.invalidateQueries({ queryKey: ["profile", userId] });
       toast({ title: "Profile updated" });
+    },
+    onError: (err: Error) => {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    },
+  });
+}
+
+// ============ UPDATE AGENCY ============
+
+export function useUpdateAgency() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, updates }: { id: string; updates: { service_area?: any; [key: string]: any } }) => {
+      const { error } = await supabase
+        .from("agencies")
+        .update(updates)
+        .eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["agencies"] });
+      queryClient.invalidateQueries({ queryKey: ["my_agency"] });
+      toast({ title: "Agency updated" });
     },
     onError: (err: Error) => {
       toast({ title: "Error", description: err.message, variant: "destructive" });
