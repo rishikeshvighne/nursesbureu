@@ -1,12 +1,34 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { HeartPulse, UserPlus, Eye, EyeOff, AlertCircle, CheckCircle2 } from "lucide-react";
+import { HeartPulse, UserPlus, Eye, EyeOff, AlertCircle, CheckCircle2, Users, Building2, Stethoscope } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { z } from "zod";
+import { cn } from "@/lib/utils";
+
+const ROLES = [
+  {
+    value: "b2c_family",
+    label: "Patient Family",
+    description: "Find and book qualified nurses for your loved ones",
+    icon: Users,
+  },
+  {
+    value: "b2b_manager",
+    label: "Agency Manager",
+    description: "Manage your nursing agency and staff roster",
+    icon: Building2,
+  },
+  {
+    value: "nurse",
+    label: "Nurse / Caregiver",
+    description: "Accept shifts, manage credentials & availability",
+    icon: Stethoscope,
+  },
+] as const;
 
 const signupSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters").max(100),
@@ -14,6 +36,7 @@ const signupSchema = z.object({
   phone: z.string().trim().min(10, "Phone must be at least 10 digits").max(15),
   password: z.string().min(8, "Password must be at least 8 characters"),
   confirmPassword: z.string(),
+  role: z.enum(["b2c_family", "b2b_manager", "nurse"], { required_error: "Please select a role" }),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords do not match",
   path: ["confirmPassword"],
@@ -22,7 +45,7 @@ const signupSchema = z.object({
 export default function SignupPage() {
   const navigate = useNavigate();
   const { signup } = useAuth();
-  const [form, setForm] = useState({ name: "", email: "", phone: "", password: "", confirmPassword: "" });
+  const [form, setForm] = useState({ name: "", email: "", phone: "", password: "", confirmPassword: "", role: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -48,7 +71,7 @@ export default function SignupPage() {
     }
 
     setLoading(true);
-    const { success: ok, error } = await signup(form.email, form.password, form.name, form.phone);
+    const { success: ok, error } = await signup(form.email, form.password, form.name, form.phone, form.role);
     setLoading(false);
 
     if (ok) {
@@ -90,12 +113,50 @@ export default function SignupPage() {
             <HeartPulse className="h-7 w-7 text-primary-foreground" />
           </div>
           <h1 className="text-2xl font-heading font-bold text-foreground">Create Your Account</h1>
-          <p className="text-sm text-muted-foreground mt-1">Register as a Patient Family member</p>
+          <p className="text-sm text-muted-foreground mt-1">Choose your role and get started</p>
         </div>
 
         <Card className="shadow-elevated border-border/50">
           <CardContent className="p-6">
             <form onSubmit={handleSubmit} className="space-y-4">
+              {/* Role Selector */}
+              <div className="space-y-2">
+                <Label>I am a...</Label>
+                <div className="grid gap-2">
+                  {ROLES.map((r) => {
+                    const Icon = r.icon;
+                    const selected = form.role === r.value;
+                    return (
+                      <button
+                        key={r.value}
+                        type="button"
+                        onClick={() => updateField("role", r.value)}
+                        className={cn(
+                          "flex items-center gap-3 p-3 rounded-lg border text-left transition-all",
+                          selected
+                            ? "border-primary bg-primary/5 ring-1 ring-primary"
+                            : "border-border hover:border-primary/40 hover:bg-muted/50"
+                        )}
+                      >
+                        <div className={cn(
+                          "flex items-center justify-center h-9 w-9 rounded-lg shrink-0",
+                          selected ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
+                        )}>
+                          <Icon className="h-4 w-4" />
+                        </div>
+                        <div>
+                          <p className={cn("text-sm font-medium", selected ? "text-foreground" : "text-foreground")}>
+                            {r.label}
+                          </p>
+                          <p className="text-xs text-muted-foreground">{r.description}</p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+                {errors.role && <p className="text-xs text-destructive flex items-center gap-1"><AlertCircle className="h-3 w-3" />{errors.role}</p>}
+              </div>
+
               <div className="space-y-2">
                 <Label htmlFor="name">Full Name</Label>
                 <Input id="name" placeholder="e.g. Suresh Rane" value={form.name} onChange={(e) => updateField("name", e.target.value)} />
