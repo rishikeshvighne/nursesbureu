@@ -15,12 +15,21 @@ import { toast } from "@/components/ui/sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import UserHeader from "@/components/UserHeader";
 
+interface TicketMessage {
+  id: string;
+  sender: string;
+  senderRole: "user" | "admin";
+  message: string;
+  timestamp: string;
+}
+
 interface ExistingTicket {
   id: string;
   subject: string;
   status: "open" | "in_progress" | "resolved";
   createdAt: string;
   category: string;
+  messages: TicketMessage[];
 }
 
 const ticketStatusConfig = {
