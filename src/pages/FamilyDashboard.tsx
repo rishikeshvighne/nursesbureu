@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
+import { useNavigate } from "react-router-dom";
 import UserHeader from "@/components/UserHeader";
 
 const mockBookings = [
@@ -22,6 +23,7 @@ const statusConfig = {
 
 export default function FamilyDashboard() {
   const { user } = useAuth();
+  const navigate = useNavigate();
 
   return (
     <div className="min-h-screen bg-background">
@@ -33,7 +35,7 @@ export default function FamilyDashboard() {
             <h1 className="text-xl font-heading font-bold text-foreground">Welcome, {user?.name?.split(" ")[0]}</h1>
             <p className="text-sm text-muted-foreground">Manage your care requests and bookings</p>
           </div>
-          <Button className="gradient-primary border-0 text-primary-foreground">
+          <Button className="gradient-primary border-0 text-primary-foreground" onClick={() => navigate("/family/new-request")}>
             <Plus className="h-4 w-4 mr-2" />New Care Request
           </Button>
         </div>
