@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  Clock, CheckCircle2, AlertCircle, Users, ArrowLeft, Plus,
+  Clock, CheckCircle2, AlertCircle, Users, ArrowLeft, Plus, ClipboardList,
   ChevronDown, ChevronUp, MapPin, Calendar, Stethoscope, Phone
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -201,14 +201,36 @@ export default function MyRequests() {
         </div>
 
         {/* Request cards */}
-        <div className="space-y-4">
-          {mockRequests
-            .filter((r) => {
-              if (filter === "all") return true;
-              if (filter === "active") return ACTIVE_STATUSES.includes(r.status);
-              return r.status === filter;
-            })
-            .map((req) => {
+        {(() => {
+          const filtered = mockRequests.filter((r) => {
+            if (filter === "all") return true;
+            if (filter === "active") return ACTIVE_STATUSES.includes(r.status);
+            return r.status === filter;
+          });
+
+          if (filtered.length === 0) {
+            return (
+              <div className="flex flex-col items-center justify-center py-16 text-center">
+                <div className="h-20 w-20 rounded-full bg-muted flex items-center justify-center mb-4">
+                  <ClipboardList className="h-10 w-10 text-muted-foreground/50" />
+                </div>
+                <h3 className="text-lg font-heading font-semibold text-foreground mb-1">No requests found</h3>
+                <p className="text-sm text-muted-foreground max-w-xs mb-4">
+                  {filter === "cancelled" && "You haven't cancelled any care requests."}
+                  {filter === "completed" && "No completed requests yet."}
+                  {filter === "active" && "You don't have any active requests right now."}
+                  {filter === "all" && "You haven't submitted any care requests yet."}
+                </p>
+                <Button className="gradient-primary border-0 text-primary-foreground" onClick={() => navigate("/family/new-request")}>
+                  <Plus className="h-4 w-4 mr-2" /> New Care Request
+                </Button>
+              </div>
+            );
+          }
+
+          return (
+            <div className="space-y-4">
+              {filtered.map((req) => {
             const sc = statusConfig[req.status];
             const isOpen = expandedId === req.id;
             return (
@@ -278,7 +300,9 @@ export default function MyRequests() {
               </Card>
             );
           })}
-        </div>
+            </div>
+          );
+        })()}
       </div>
     </div>
   );
