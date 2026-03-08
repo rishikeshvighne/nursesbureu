@@ -39,6 +39,7 @@ import AdminCareRequests from "./pages/AdminCareRequests";
 import AdminFinance from "./pages/AdminFinance";
 import BookingDetail from "./pages/BookingDetail";
 import NotFound from "./pages/NotFound";
+import SEOManager from "./components/SEOManager";
 
 const queryClient = new QueryClient();
 
@@ -49,6 +50,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
+          <SEOManager />
           <AuthProvider>
             <Routes>
               <Route path="/login" element={<LoginPage />} />
