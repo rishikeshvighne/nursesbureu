@@ -1,9 +1,25 @@
 import { Link } from "react-router-dom";
 import { HeartPulse, Shield, Clock, Star, Users, MapPin, Phone, ArrowRight, CheckCircle2, Stethoscope, Home, Baby, Brain, Heart } from "lucide-react";
+import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import heroBanner from "@/assets/hero-banner.jpg";
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 30 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } },
+};
+
+const staggerContainer = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.1 } },
+};
+
+const scaleIn = {
+  hidden: { opacity: 0, scale: 0.9 },
+  visible: { opacity: 1, scale: 1, transition: { duration: 0.5, ease: "easeOut" } },
+};
 
 const services = [
   { icon: Home, title: "Elderly Care", desc: "Daily assistance, mobility support, medication management, and compassionate companionship for your loved ones at home.", color: "text-primary" },
