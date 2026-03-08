@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, Bot, UserCheck, XCircle, Filter, Loader2 } from "lucide-react";
+import { Search, Bot, UserCheck, XCircle, Filter, Loader2, Sparkles } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { useCareRequests, useAgencies, useUpdateCareRequest } from "@/hooks/useSupabaseData";
+import { supabase } from "@/integrations/supabase/client";
 
 const statusConfig: Record<string, { label: string; className: string }> = {
   pending: { label: "Pending", className: "bg-warning/10 text-warning border-warning/20" },
@@ -23,7 +24,7 @@ const statusConfig: Record<string, { label: string; className: string }> = {
 type StatusFilter = "all" | "pending" | "matched" | "confirmed" | "completed" | "cancelled";
 
 export default function AdminCareRequests() {
-  const { data: requests, isLoading } = useCareRequests();
+  const { data: requests, isLoading, refetch } = useCareRequests();
   const { data: agencies } = useAgencies();
   const updateRequest = useUpdateCareRequest();
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
@@ -32,6 +33,7 @@ export default function AdminCareRequests() {
   const [matchAgency, setMatchAgency] = useState("");
   const [cancelReason, setCancelReason] = useState("");
   const [showCancelDialog, setShowCancelDialog] = useState<string | null>(null);
+  const [analyzing, setAnalyzing] = useState(false);
 
   const safeRequests = requests || [];
   const approvedAgencies = (agencies || []).filter(a => a.status === "approved");
@@ -61,6 +63,39 @@ export default function AdminCareRequests() {
     setSelectedId(null);
   };
 
+  const handleAnalyze = async (req: any) => {
+    setAnalyzing(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("analyze-care-request", {
+        body: {
+          qualitative_needs: req.qualitative_needs,
+          service_category: req.service_category,
+          patient_age: req.patient_age,
+          patient_gender: req.patient_gender,
+          care_duration: req.care_duration,
+          frequency: req.frequency,
+        },
+      });
+
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+
+      // Save the AI analysis to the care request
+      await supabase
+        .from("care_requests")
+        .update({ gemini_tags: data })
+        .eq("id", req.id);
+
+      refetch();
+      toast({ title: "AI Analysis Complete", description: `Generated ${data.tags?.length || 0} tags with ${data.urgency} urgency.` });
+    } catch (err: any) {
+      console.error("AI analysis failed:", err);
+      toast({ title: "Analysis Failed", description: err.message || "Could not analyze this request.", variant: "destructive" });
+    } finally {
+      setAnalyzing(false);
+    }
+  };
+
   const counts = {
     pending: safeRequests.filter((r) => r.status === "pending").length,
     matched: safeRequests.filter((r) => r.status === "matched").length,
@@ -81,8 +116,15 @@ export default function AdminCareRequests() {
     const tags = r.gemini_tags;
     if (!tags) return [];
     if (Array.isArray(tags)) return tags;
+    if (typeof tags === "object" && tags.tags && Array.isArray(tags.tags)) return tags.tags;
     if (typeof tags === "object") return Object.keys(tags).filter(k => tags[k]);
     return [];
+  };
+
+  const aiAnalysis = (r: any) => {
+    const tags = r.gemini_tags;
+    if (!tags || typeof tags !== "object" || Array.isArray(tags)) return null;
+    return tags as { tags?: string[]; urgency?: string; summary?: string; recommended_skills?: string[] };
   };
 
   return (
@@ -131,6 +173,7 @@ export default function AdminCareRequests() {
           {filtered.map((req) => {
             const sc = statusConfig[req.status] || statusConfig.pending;
             const tags = aiTags(req);
+            const analysis = aiAnalysis(req);
             return (
               <Card key={req.id} className="shadow-card border-border/50 hover:shadow-elevated transition-shadow cursor-pointer" onClick={() => { setSelectedId(req.id); setMatchAgency(""); }}>
                 <CardContent className="p-4">
@@ -140,10 +183,19 @@ export default function AdminCareRequests() {
                         <span className="text-xs font-mono text-muted-foreground">{req.id.slice(0, 8)}</span>
                         <Badge variant="outline" className={sc.className}>{sc.label}</Badge>
                         <Badge variant="secondary" className="text-xs">{req.service_category}</Badge>
+                        {analysis?.urgency && (
+                          <Badge variant="outline" className={cn("text-[10px]", {
+                            "bg-success/10 text-success border-success/20": analysis.urgency === "low",
+                            "bg-warning/10 text-warning border-warning/20": analysis.urgency === "medium",
+                            "bg-destructive/10 text-destructive border-destructive/20": analysis.urgency === "high" || analysis.urgency === "critical",
+                          })}>
+                            {analysis.urgency} urgency
+                          </Badge>
+                        )}
                       </div>
                       <h3 className="font-medium text-foreground">{req.contact_name}</h3>
                       {tags.length > 0 && (
-                        <div className="flex items-center gap-3 flex-wrap">
+                        <div className="flex items-center gap-2 flex-wrap">
                           {tags.map((tag) => (
                             <span key={tag} className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
                               <Bot className="h-2.5 w-2.5" /> {tag}
@@ -187,6 +239,60 @@ export default function AdminCareRequests() {
                     <p className="font-medium">{selected.qualitative_needs}</p>
                   </div>
                 )}
+
+                {/* AI Analysis Section */}
+                {(() => {
+                  const analysis = aiAnalysis(selected);
+                  if (analysis) {
+                    return (
+                      <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 space-y-2">
+                        <div className="flex items-center gap-2">
+                          <Sparkles className="h-4 w-4 text-primary" />
+                          <span className="text-xs font-semibold text-primary">AI Analysis</span>
+                          {analysis.urgency && (
+                            <Badge variant="outline" className={cn("text-[10px] ml-auto", {
+                              "bg-success/10 text-success border-success/20": analysis.urgency === "low",
+                              "bg-warning/10 text-warning border-warning/20": analysis.urgency === "medium",
+                              "bg-destructive/10 text-destructive border-destructive/20": analysis.urgency === "high" || analysis.urgency === "critical",
+                            })}>
+                              {analysis.urgency} urgency
+                            </Badge>
+                          )}
+                        </div>
+                        {analysis.summary && <p className="text-xs text-foreground">{analysis.summary}</p>}
+                        {analysis.tags && analysis.tags.length > 0 && (
+                          <div className="flex flex-wrap gap-1">
+                            {analysis.tags.map((t) => (
+                              <span key={t} className="text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">{t}</span>
+                            ))}
+                          </div>
+                        )}
+                        {analysis.recommended_skills && analysis.recommended_skills.length > 0 && (
+                          <div>
+                            <p className="text-[10px] text-muted-foreground mb-1">Recommended Skills</p>
+                            <div className="flex flex-wrap gap-1">
+                              {analysis.recommended_skills.map((s) => (
+                                <span key={s} className="text-[10px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border">{s}</span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  }
+                  return null;
+                })()}
+
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleAnalyze(selected)}
+                  disabled={analyzing}
+                  className="w-full border-primary/30 text-primary hover:bg-primary/10"
+                >
+                  {analyzing ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Sparkles className="h-4 w-4 mr-2" />}
+                  {analyzing ? "Analyzing…" : aiAnalysis(selected) ? "Re-analyze with AI" : "Analyze with AI"}
+                </Button>
 
                 <Separator />
 
