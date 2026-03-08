@@ -148,9 +148,14 @@ function TimelineStepper({ events }: { events: TimelineEvent[] }) {
   );
 }
 
+type FilterTab = "all" | "active" | "completed" | "cancelled";
+
+const ACTIVE_STATUSES = ["submitted", "matching", "confirmed", "active"];
+
 export default function MyRequests() {
   const navigate = useNavigate();
   const [expandedId, setExpandedId] = useState<string | null>("CR001");
+  const [filter, setFilter] = useState<FilterTab>("all");
 
   const toggle = (id: string) => setExpandedId((prev) => (prev === id ? null : id));
 
@@ -174,16 +179,18 @@ export default function MyRequests() {
 
         {/* Summary pills */}
         <div className="flex flex-wrap gap-2 mb-6">
-          {[
-            { label: "All", count: mockRequests.length, active: true },
-            { label: "Active", count: mockRequests.filter((r) => ["submitted", "matching", "confirmed", "active"].includes(r.status)).length },
-            { label: "Completed", count: mockRequests.filter((r) => r.status === "completed").length },
-          ].map((pill) => (
+          {([
+            { key: "all" as FilterTab, label: "All", count: mockRequests.length },
+            { key: "active" as FilterTab, label: "Active", count: mockRequests.filter((r) => ACTIVE_STATUSES.includes(r.status)).length },
+            { key: "completed" as FilterTab, label: "Completed", count: mockRequests.filter((r) => r.status === "completed").length },
+            { key: "cancelled" as FilterTab, label: "Cancelled", count: mockRequests.filter((r) => r.status === "cancelled").length },
+          ]).map((pill) => (
             <button
-              key={pill.label}
+              key={pill.key}
+              onClick={() => { setFilter(pill.key); setExpandedId(null); }}
               className={cn(
                 "px-3 py-1.5 rounded-full text-xs font-medium border transition-colors",
-                pill.active
+                filter === pill.key
                   ? "bg-primary text-primary-foreground border-primary"
                   : "bg-card text-muted-foreground border-border hover:border-primary/40"
               )}
@@ -195,7 +202,13 @@ export default function MyRequests() {
 
         {/* Request cards */}
         <div className="space-y-4">
-          {mockRequests.map((req) => {
+          {mockRequests
+            .filter((r) => {
+              if (filter === "all") return true;
+              if (filter === "active") return ACTIVE_STATUSES.includes(r.status);
+              return r.status === filter;
+            })
+            .map((req) => {
             const sc = statusConfig[req.status];
             const isOpen = expandedId === req.id;
             return (
