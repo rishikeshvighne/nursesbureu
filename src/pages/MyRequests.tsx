@@ -148,9 +148,14 @@ function TimelineStepper({ events }: { events: TimelineEvent[] }) {
   );
 }
 
+type FilterTab = "all" | "active" | "completed" | "cancelled";
+
+const ACTIVE_STATUSES = ["submitted", "matching", "confirmed", "active"];
+
 export default function MyRequests() {
   const navigate = useNavigate();
   const [expandedId, setExpandedId] = useState<string | null>("CR001");
+  const [filter, setFilter] = useState<FilterTab>("all");
 
   const toggle = (id: string) => setExpandedId((prev) => (prev === id ? null : id));
 
