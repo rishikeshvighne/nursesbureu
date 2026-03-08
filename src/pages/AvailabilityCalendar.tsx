@@ -56,12 +56,14 @@ const weekDates = (offset: number): string[] => {
 export default function AvailabilityCalendar() {
   const navigate = useNavigate();
   const [weekOffset, setWeekOffset] = useState(0);
-  const schedule = generateSchedule();
+  const { data: agency } = useMyAgency();
+  const { data: caregiversData } = useCaregivers(agency?.id);
+  const caregiverList = caregiversData || [];
+  const schedule = generateSchedule(caregiverList);
   const dates = weekDates(weekOffset);
 
   const weekLabel = `${dates[0]} – ${dates[6]}`;
 
-  // Count available per day
   const dayCounts = DAYS.map((_, di) =>
     Object.values(schedule).filter((s) => s[di] !== "off" && s[di] !== "leave").length
   );
