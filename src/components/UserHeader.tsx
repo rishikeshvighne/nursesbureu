@@ -3,6 +3,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import NotificationBell from "@/components/NotificationBell";
+import ThemeToggle from "@/components/ThemeToggle";
 
 export default function UserHeader() {
   const { user, logout } = useAuth();
@@ -23,6 +24,7 @@ export default function UserHeader() {
           <span className="font-heading font-bold text-foreground">NurseBureau</span>
         </div>
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           <NotificationBell />
           <span className="text-sm text-muted-foreground hidden sm:inline ml-1">{user?.email}</span>
           <Button variant="outline" size="sm" onClick={handleLogout}>
