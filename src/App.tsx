@@ -28,6 +28,7 @@ import StaffRoster from "./pages/StaffRoster";
 import AvailabilityCalendar from "./pages/AvailabilityCalendar";
 import EarningsPayouts from "./pages/EarningsPayouts";
 import FulfillmentQueue from "./pages/FulfillmentQueue";
+import AgencyConfiguration from "./pages/AgencyConfiguration";
 import NurseDashboard from "./pages/NurseDashboard";
 import NurseProfile from "./pages/NurseProfile";
 import NurseShifts from "./pages/NurseShifts";
@@ -73,6 +74,7 @@ const App = () => (
               <Route path="/agency/calendar" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><AvailabilityCalendar /></ProtectedRoute>} />
               <Route path="/agency/earnings" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><EarningsPayouts /></ProtectedRoute>} />
               <Route path="/agency/queue" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><FulfillmentQueue /></ProtectedRoute>} />
+              <Route path="/agency/config" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><AgencyConfiguration /></ProtectedRoute>} />
 
               {/* Nurse/Caregiver routes */}
               <Route path="/nurse" element={<ProtectedRoute allowedRoles={["nurse"]}><NurseDashboard /></ProtectedRoute>} />
