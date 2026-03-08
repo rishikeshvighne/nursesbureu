@@ -7,10 +7,13 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { NotificationProvider } from "@/contexts/NotificationContext";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import OnboardingGate from "@/components/OnboardingGate";
 import LoginPage from "./pages/LoginPage";
 import SignupPage from "./pages/SignupPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
+import OnboardingAgency from "./pages/OnboardingAgency";
+import OnboardingNurse from "./pages/OnboardingNurse";
 import Dashboard from "./pages/Dashboard";
 import AgencyVetting from "./pages/AgencyVetting";
 import HelpDesk from "./pages/HelpDesk";
@@ -59,6 +62,10 @@ const App = () => (
               <Route path="/forgot-password" element={<ForgotPasswordPage />} />
               <Route path="/reset-password" element={<ResetPasswordPage />} />
 
+              {/* Onboarding routes */}
+              <Route path="/onboarding/agency" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><OnboardingAgency /></ProtectedRoute>} />
+              <Route path="/onboarding/nurse" element={<ProtectedRoute allowedRoles={["nurse"]}><OnboardingNurse /></ProtectedRoute>} />
+
               {/* Admin routes */}
               <Route path="/admin" element={<ProtectedRoute allowedRoles={["admin"]}><Dashboard /></ProtectedRoute>} />
               <Route path="/admin/agencies" element={<ProtectedRoute allowedRoles={["admin"]}><AgencyVetting /></ProtectedRoute>} />
@@ -79,21 +86,21 @@ const App = () => (
               <Route path="/family/support" element={<ProtectedRoute allowedRoles={["b2c_family"]}><NotificationProvider><CreateSupportTicket /></NotificationProvider></ProtectedRoute>} />
               <Route path="/family/bookings/:id" element={<ProtectedRoute allowedRoles={["b2c_family"]}><NotificationProvider><BookingDetail /></NotificationProvider></ProtectedRoute>} />
 
-              {/* B2B Agency routes */}
-              <Route path="/agency" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><AgencyDashboard /></ProtectedRoute>} />
-              <Route path="/agency/staff" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><StaffRoster /></ProtectedRoute>} />
-              <Route path="/agency/calendar" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><AvailabilityCalendar /></ProtectedRoute>} />
-              <Route path="/agency/earnings" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><EarningsPayouts /></ProtectedRoute>} />
-              <Route path="/agency/queue" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><FulfillmentQueue /></ProtectedRoute>} />
-              <Route path="/agency/config" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><AgencyConfiguration /></ProtectedRoute>} />
-              <Route path="/agency/support" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><CreateSupportTicket /></ProtectedRoute>} />
+              {/* B2B Agency routes — wrapped with OnboardingGate */}
+              <Route path="/agency" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><OnboardingGate><AgencyDashboard /></OnboardingGate></ProtectedRoute>} />
+              <Route path="/agency/staff" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><OnboardingGate><StaffRoster /></OnboardingGate></ProtectedRoute>} />
+              <Route path="/agency/calendar" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><OnboardingGate><AvailabilityCalendar /></OnboardingGate></ProtectedRoute>} />
+              <Route path="/agency/earnings" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><OnboardingGate><EarningsPayouts /></OnboardingGate></ProtectedRoute>} />
+              <Route path="/agency/queue" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><OnboardingGate><FulfillmentQueue /></OnboardingGate></ProtectedRoute>} />
+              <Route path="/agency/config" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><OnboardingGate><AgencyConfiguration /></OnboardingGate></ProtectedRoute>} />
+              <Route path="/agency/support" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><OnboardingGate><CreateSupportTicket /></OnboardingGate></ProtectedRoute>} />
 
-              {/* Nurse/Caregiver routes */}
-              <Route path="/nurse" element={<ProtectedRoute allowedRoles={["nurse"]}><NurseDashboard /></ProtectedRoute>} />
-              <Route path="/nurse/profile" element={<ProtectedRoute allowedRoles={["nurse"]}><NurseProfile /></ProtectedRoute>} />
-              <Route path="/nurse/shifts" element={<ProtectedRoute allowedRoles={["nurse"]}><NurseShifts /></ProtectedRoute>} />
-              <Route path="/nurse/credentials" element={<ProtectedRoute allowedRoles={["nurse"]}><NurseCredentials /></ProtectedRoute>} />
-              <Route path="/nurse/check-in" element={<ProtectedRoute allowedRoles={["nurse"]}><NurseCheckIn /></ProtectedRoute>} />
+              {/* Nurse/Caregiver routes — wrapped with OnboardingGate */}
+              <Route path="/nurse" element={<ProtectedRoute allowedRoles={["nurse"]}><OnboardingGate><NurseDashboard /></OnboardingGate></ProtectedRoute>} />
+              <Route path="/nurse/profile" element={<ProtectedRoute allowedRoles={["nurse"]}><OnboardingGate><NurseProfile /></OnboardingGate></ProtectedRoute>} />
+              <Route path="/nurse/shifts" element={<ProtectedRoute allowedRoles={["nurse"]}><OnboardingGate><NurseShifts /></OnboardingGate></ProtectedRoute>} />
+              <Route path="/nurse/credentials" element={<ProtectedRoute allowedRoles={["nurse"]}><OnboardingGate><NurseCredentials /></OnboardingGate></ProtectedRoute>} />
+              <Route path="/nurse/check-in" element={<ProtectedRoute allowedRoles={["nurse"]}><OnboardingGate><NurseCheckIn /></OnboardingGate></ProtectedRoute>} />
 
               {/* Public landing */}
               <Route path="/" element={<LandingPage />} />
