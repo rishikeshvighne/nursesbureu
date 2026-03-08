@@ -35,7 +35,7 @@ export default function FamilyDashboard() {
             <h1 className="text-xl font-heading font-bold text-foreground">Welcome, {user?.name?.split(" ")[0]}</h1>
             <p className="text-sm text-muted-foreground">Manage your care requests and bookings</p>
           </div>
-          <Button className="gradient-primary border-0 text-primary-foreground">
+          <Button className="gradient-primary border-0 text-primary-foreground" onClick={() => navigate("/family/new-request")}>
             <Plus className="h-4 w-4 mr-2" />New Care Request
           </Button>
         </div>
