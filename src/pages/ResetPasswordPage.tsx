@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 import { HeartPulse, KeyRound, Eye, EyeOff, AlertCircle, CheckCircle2 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -8,12 +9,21 @@ import { Label } from "@/components/ui/label";
 
 export default function ResetPasswordPage() {
   const navigate = useNavigate();
+  const { updatePassword } = useAuth();
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+
+  // Check for recovery token in URL hash
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (!hash.includes("type=recovery")) {
+      // Not a valid recovery link — but don't redirect, user might be logged in
+    }
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -29,9 +39,14 @@ export default function ResetPasswordPage() {
     }
 
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 1000));
+    const { success: ok, error: err } = await updatePassword(password);
     setLoading(false);
-    setSuccess(true);
+
+    if (ok) {
+      setSuccess(true);
+    } else {
+      setError(err || "Failed to reset password.");
+    }
   };
 
   if (success) {
@@ -79,20 +94,8 @@ export default function ResetPasswordPage() {
               <div className="space-y-2">
                 <Label htmlFor="new-password">New Password</Label>
                 <div className="relative">
-                  <Input
-                    id="new-password"
-                    type={showPassword ? "text" : "password"}
-                    placeholder="Min 8 characters"
-                    value={password}
-                    onChange={(e) => { setPassword(e.target.value); setError(""); }}
-                    className="pr-10"
-                    required
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                  >
+                  <Input id="new-password" type={showPassword ? "text" : "password"} placeholder="Min 8 characters" value={password} onChange={(e) => { setPassword(e.target.value); setError(""); }} className="pr-10" required />
+                  <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors">
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
@@ -100,14 +103,7 @@ export default function ResetPasswordPage() {
 
               <div className="space-y-2">
                 <Label htmlFor="confirm-new-password">Confirm New Password</Label>
-                <Input
-                  id="confirm-new-password"
-                  type={showPassword ? "text" : "password"}
-                  placeholder="Re-enter your password"
-                  value={confirmPassword}
-                  onChange={(e) => { setConfirmPassword(e.target.value); setError(""); }}
-                  required
-                />
+                <Input id="confirm-new-password" type={showPassword ? "text" : "password"} placeholder="Re-enter your password" value={confirmPassword} onChange={(e) => { setConfirmPassword(e.target.value); setError(""); }} required />
               </div>
 
               <Button type="submit" className="w-full gradient-primary border-0 text-primary-foreground" disabled={loading}>

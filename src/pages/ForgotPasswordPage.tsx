@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { HeartPulse, ArrowLeft, Mail, AlertCircle, CheckCircle2 } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
+import { HeartPulse, ArrowLeft, Mail, AlertCircle } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 
 export default function ForgotPasswordPage() {
+  const { resetPassword } = useAuth();
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -22,9 +24,13 @@ export default function ForgotPasswordPage() {
     }
 
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 1000));
+    const { success, error: err } = await resetPassword(email);
     setLoading(false);
-    setSent(true);
+    if (success) {
+      setSent(true);
+    } else {
+      setError(err || "Failed to send reset link.");
+    }
   };
 
   if (sent) {
@@ -35,13 +41,9 @@ export default function ForgotPasswordPage() {
             <Mail className="h-8 w-8 text-primary-foreground" />
           </div>
           <h1 className="text-2xl font-heading font-bold text-foreground mb-2">Check Your Email</h1>
-          <p className="text-muted-foreground mb-2">
-            We've sent a password reset link to:
-          </p>
+          <p className="text-muted-foreground mb-2">We've sent a password reset link to:</p>
           <p className="font-medium text-foreground mb-6">{email}</p>
-          <p className="text-sm text-muted-foreground mb-6">
-            Didn't receive it? Check your spam folder or try again.
-          </p>
+          <p className="text-sm text-muted-foreground mb-6">Didn't receive it? Check your spam folder or try again.</p>
           <div className="flex gap-3 justify-center">
             <Button variant="outline" onClick={() => setSent(false)}>Try Again</Button>
             <Link to="/login">
@@ -77,19 +79,10 @@ export default function ForgotPasswordPage() {
                   <AlertCircle className="h-4 w-4 shrink-0" />{error}
                 </div>
               )}
-
               <div className="space-y-2">
                 <Label htmlFor="reset-email">Email Address</Label>
-                <Input
-                  id="reset-email"
-                  type="email"
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(e) => { setEmail(e.target.value); setError(""); }}
-                  required
-                />
+                <Input id="reset-email" type="email" placeholder="you@example.com" value={email} onChange={(e) => { setEmail(e.target.value); setError(""); }} required />
               </div>
-
               <Button type="submit" className="w-full gradient-primary border-0 text-primary-foreground" disabled={loading}>
                 <Mail className="h-4 w-4 mr-2" />
                 {loading ? "Sending..." : "Send Reset Link"}
