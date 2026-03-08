@@ -107,9 +107,9 @@ export default function UserManagement() {
                 </tr>
               </thead>
               <tbody>
-                {filtered.length === 0 ? (
+                {paginated.length === 0 ? (
                   <tr><td colSpan={4} className="p-8 text-center text-muted-foreground">No users found</td></tr>
-                ) : filtered.map((user) => {
+                ) : paginated.map((user) => {
                   const rc = roleConfig[user.role] || roleConfig.b2c_family;
                   const RoleIcon = rc.icon;
                   return (
