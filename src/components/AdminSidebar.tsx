@@ -1,6 +1,6 @@
 import { 
   Users, Building2, HeartPulse, TicketCheck, LayoutDashboard, 
-  Bot, Settings, ChevronLeft, Menu, X, LogOut
+  Bot, Settings, ChevronLeft, Menu, X, LogOut, ClipboardList, IndianRupee
 } from "lucide-react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
