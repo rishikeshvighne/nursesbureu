@@ -22,7 +22,7 @@ const shiftConfig: Record<ShiftType, { label: string; short: string; className: 
 };
 
 // Generate mock schedule data
-const generateSchedule = (): Record<string, ShiftType[]> => {
+const generateSchedule = (caregiverList: any[]): Record<string, ShiftType[]> => {
   const patterns: ShiftType[][] = [
     ["morning", "morning", "morning", "morning", "morning", "off", "off"],
     ["night", "night", "night", "off", "night", "night", "off"],
@@ -34,7 +34,7 @@ const generateSchedule = (): Record<string, ShiftType[]> => {
     ["morning", "morning", "off", "morning", "morning", "morning", "off"],
   ];
   const schedule: Record<string, ShiftType[]> = {};
-  mockCaregivers.forEach((cg, i) => {
+  caregiverList.forEach((cg, i) => {
     schedule[cg.id] = cg.status === "on_leave"
       ? Array(7).fill("leave")
       : patterns[i % patterns.length];
