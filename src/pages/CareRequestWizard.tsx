@@ -130,12 +130,31 @@ export default function CareRequestWizard() {
   };
 
   const next = () => {
-    if (validateStep()) setStep((s) => Math.min(s + 1, 4));
+    if (validateStep()) setStep((s) => Math.min(s + 1, 5));
   };
   const prev = () => setStep((s) => Math.max(s - 1, 0));
 
+  const [sortBy, setSortBy] = useState<"rating" | "price" | "distance">("rating");
+  const [selectedProvider, setSelectedProvider] = useState<string>("");
+
+  const sortedProviders = [...mockProviders].filter((p) => p.available).sort((a, b) => {
+    if (sortBy === "rating") return b.rating - a.rating;
+    if (sortBy === "price") return a.hourlyRate - b.hourlyRate;
+    return parseFloat(a.distance) - parseFloat(b.distance);
+  });
+
   const submit = () => {
-    toast({ title: "Care Request Submitted!", description: "We'll match you with a caregiver within 24 hours." });
+    if (step === 4) {
+      // Move to matchmaking step
+      next();
+      return;
+    }
+    if (!selectedProvider) {
+      toast({ title: "Please select a provider", variant: "destructive" });
+      return;
+    }
+    const provider = mockProviders.find((p) => p.id === selectedProvider);
+    toast({ title: "Booking Confirmed!", description: `${provider?.name} from ${provider?.agency} has been booked.` });
     navigate("/family");
   };
 
