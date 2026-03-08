@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
+import UserHeader from "@/components/UserHeader";
 
 const mockBookings = [
   { id: "BK045", caregiver: "Priya Nair", agency: "Sahyadri Nursing", status: "active", shift: "Morning (7AM–2PM)", date: "8 Mar 2026", location: "Kothrud, Pune" },
