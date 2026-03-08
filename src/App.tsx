@@ -20,6 +20,9 @@ import SettingsPage from "./pages/SettingsPage";
 import FamilyDashboard from "./pages/FamilyDashboard";
 import CareRequestWizard from "./pages/CareRequestWizard";
 import MyRequests from "./pages/MyRequests";
+import CareTeamView from "./pages/CareTeamView";
+import BillingPayments from "./pages/BillingPayments";
+import RatingsReviews from "./pages/RatingsReviews";
 import AgencyDashboard from "./pages/AgencyDashboard";
 import StaffRoster from "./pages/StaffRoster";
 import AvailabilityCalendar from "./pages/AvailabilityCalendar";
@@ -60,6 +63,9 @@ const App = () => (
               <Route path="/family" element={<ProtectedRoute allowedRoles={["b2c_family"]}><NotificationProvider><FamilyDashboard /></NotificationProvider></ProtectedRoute>} />
               <Route path="/family/new-request" element={<ProtectedRoute allowedRoles={["b2c_family"]}><NotificationProvider><CareRequestWizard /></NotificationProvider></ProtectedRoute>} />
               <Route path="/family/my-requests" element={<ProtectedRoute allowedRoles={["b2c_family"]}><NotificationProvider><MyRequests /></NotificationProvider></ProtectedRoute>} />
+              <Route path="/family/care-team" element={<ProtectedRoute allowedRoles={["b2c_family"]}><NotificationProvider><CareTeamView /></NotificationProvider></ProtectedRoute>} />
+              <Route path="/family/billing" element={<ProtectedRoute allowedRoles={["b2c_family"]}><NotificationProvider><BillingPayments /></NotificationProvider></ProtectedRoute>} />
+              <Route path="/family/ratings" element={<ProtectedRoute allowedRoles={["b2c_family"]}><NotificationProvider><RatingsReviews /></NotificationProvider></ProtectedRoute>} />
 
               {/* B2B Agency routes */}
               <Route path="/agency" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><AgencyDashboard /></ProtectedRoute>} />
