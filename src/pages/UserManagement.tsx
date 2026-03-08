@@ -1,10 +1,13 @@
-import { useState } from "react";
-import { Search, Shield, Building2, Users as UsersIcon, Stethoscope, Loader2 } from "lucide-react";
+import { useState, useMemo } from "react";
+import { Search, Shield, Building2, Users as UsersIcon, Stethoscope, Loader2, ChevronLeft, ChevronRight } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import AdminLayout from "@/components/AdminLayout";
 import { useAllProfiles, useAllUserRoles } from "@/hooks/useSupabaseData";
+
+const PAGE_SIZE = 20;
 
 type AppRole = "admin" | "b2c_family" | "b2b_manager" | "nurse";
 
@@ -20,6 +23,7 @@ export default function UserManagement() {
   const { data: roles, isLoading: rolesLoading } = useAllUserRoles();
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState<"all" | AppRole>("all");
+  const [page, setPage] = useState(1);
 
   const isLoading = profilesLoading || rolesLoading;
 
@@ -32,11 +36,19 @@ export default function UserManagement() {
     role: roleMap.get(p.user_id) || ("b2c_family" as AppRole),
   }));
 
-  const filtered = users.filter((u) => {
+  const filtered = useMemo(() => users.filter((u) => {
     const matchesSearch = !search.trim() || u.full_name.toLowerCase().includes(search.toLowerCase()) || (u.phone || "").includes(search);
     const matchesRole = roleFilter === "all" || u.role === roleFilter;
     return matchesSearch && matchesRole;
-  });
+  }), [users, search, roleFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const paginated = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
+  // Reset page when filters change
+  const handleSearch = (v: string) => { setSearch(v); setPage(1); };
+  const handleRoleFilter = (r: "all" | AppRole) => { setRoleFilter(r); setPage(1); };
 
   if (isLoading) {
     return (
@@ -62,7 +74,7 @@ export default function UserManagement() {
             <Input
               placeholder="Search by name or phone..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => handleSearch(e.target.value)}
               className="pl-9"
             />
           </div>
@@ -70,7 +82,7 @@ export default function UserManagement() {
             {(["all", "admin", "b2c_family", "b2b_manager", "nurse"] as const).map((r) => (
               <button
                 key={r}
-                onClick={() => setRoleFilter(r)}
+                onClick={() => handleRoleFilter(r)}
                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                   roleFilter === r
                     ? "bg-primary text-primary-foreground"
@@ -95,9 +107,9 @@ export default function UserManagement() {
                 </tr>
               </thead>
               <tbody>
-                {filtered.length === 0 ? (
+                {paginated.length === 0 ? (
                   <tr><td colSpan={4} className="p-8 text-center text-muted-foreground">No users found</td></tr>
-                ) : filtered.map((user) => {
+                ) : paginated.map((user) => {
                   const rc = roleConfig[user.role] || roleConfig.b2c_family;
                   const RoleIcon = rc.icon;
                   return (
@@ -131,6 +143,24 @@ export default function UserManagement() {
             </table>
           </div>
         </Card>
+
+        {/* Pagination */}
+        {totalPages > 1 && (
+          <div className="flex items-center justify-between">
+            <p className="text-sm text-muted-foreground">
+              Showing {(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, filtered.length)} of {filtered.length}
+            </p>
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="sm" disabled={currentPage <= 1} onClick={() => setPage(p => p - 1)}>
+                <ChevronLeft className="h-4 w-4 mr-1" />Previous
+              </Button>
+              <span className="text-sm text-muted-foreground">Page {currentPage} of {totalPages}</span>
+              <Button variant="outline" size="sm" disabled={currentPage >= totalPages} onClick={() => setPage(p => p + 1)}>
+                Next<ChevronRight className="h-4 w-4 ml-1" />
+              </Button>
+            </div>
+          </div>
+        )}
       </div>
     </AdminLayout>
   );

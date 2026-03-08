@@ -1,12 +1,14 @@
-import { useState } from "react";
-import { Search, IndianRupee, TrendingUp, CheckCircle2, Clock, Loader2 } from "lucide-react";
+import { useState, useMemo } from "react";
+import { Search, IndianRupee, TrendingUp, CheckCircle2, Clock, Loader2, ChevronLeft, ChevronRight } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
 import AdminLayout from "@/components/AdminLayout";
 import { cn } from "@/lib/utils";
 import { usePayments } from "@/hooks/useSupabaseData";
+
+const PAGE_SIZE = 20;
 
 const paymentStatusConfig: Record<string, { label: string; className: string }> = {
   completed: { label: "Completed", className: "bg-success/10 text-success border-success/20" },
@@ -17,16 +19,22 @@ const paymentStatusConfig: Record<string, { label: string; className: string }> 
 export default function AdminFinance() {
   const { data: payments, isLoading } = usePayments();
   const [paySearch, setPaySearch] = useState("");
+  const [page, setPage] = useState(1);
+  const handleSearch = (v: string) => { setPaySearch(v); setPage(1); };
 
   const fmt = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
   const safePayments = payments || [];
 
-  const filteredPayments = safePayments.filter((p) => {
+  const filteredPayments = useMemo(() => safePayments.filter((p) => {
     if (!paySearch.trim()) return true;
     const q = paySearch.toLowerCase();
     return p.id.toLowerCase().includes(q) || p.booking_id.toLowerCase().includes(q) || (p.agencies as any)?.legal_business_name?.toLowerCase().includes(q);
-  });
+  }), [safePayments, paySearch]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredPayments.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const paginatedPayments = filteredPayments.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   const totalRevenue = safePayments
     .filter((p) => p.payment_status === "completed")
@@ -87,7 +95,7 @@ export default function AdminFinance() {
         <div className="space-y-4">
           <div className="relative max-w-sm">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input placeholder="Search payments…" value={paySearch} onChange={(e) => setPaySearch(e.target.value)} className="pl-9" />
+            <Input placeholder="Search payments…" value={paySearch} onChange={(e) => handleSearch(e.target.value)} className="pl-9" />
           </div>
           <div className="rounded-lg border border-border overflow-hidden">
             <div className="overflow-x-auto">
@@ -106,9 +114,9 @@ export default function AdminFinance() {
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredPayments.length === 0 ? (
+                  {paginatedPayments.length === 0 ? (
                     <tr><td colSpan={9} className="px-4 py-8 text-center text-muted-foreground">No payments found</td></tr>
-                  ) : filteredPayments.map((p) => {
+                  ) : paginatedPayments.map((p) => {
                     const sc = paymentStatusConfig[p.payment_status] || paymentStatusConfig.pending;
                     return (
                       <tr key={p.id} className="border-b border-border/50 hover:bg-accent/20">
@@ -129,6 +137,24 @@ export default function AdminFinance() {
             </div>
           </div>
         </div>
+
+        {/* Pagination */}
+        {totalPages > 1 && (
+          <div className="flex items-center justify-between">
+            <p className="text-sm text-muted-foreground">
+              Showing {(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, filteredPayments.length)} of {filteredPayments.length}
+            </p>
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="sm" disabled={currentPage <= 1} onClick={() => setPage(p => p - 1)}>
+                <ChevronLeft className="h-4 w-4 mr-1" />Previous
+              </Button>
+              <span className="text-sm text-muted-foreground">Page {currentPage} of {totalPages}</span>
+              <Button variant="outline" size="sm" disabled={currentPage >= totalPages} onClick={() => setPage(p => p + 1)}>
+                Next<ChevronRight className="h-4 w-4 ml-1" />
+              </Button>
+            </div>
+          </div>
+        )}
       </div>
     </AdminLayout>
   );
