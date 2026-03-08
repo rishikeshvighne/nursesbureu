@@ -1,28 +1,38 @@
 import { useNavigate } from "react-router-dom";
 import {
   CalendarDays, Clock, CheckCircle2, AlertCircle,
-  ClipboardList, User, FileText, MapPin, LogIn, LogOut as LogOutIcon
+  ClipboardList, User, FileText, MapPin, LogIn
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/contexts/AuthContext";
 import UserHeader from "@/components/UserHeader";
-
-const upcomingShifts = [
-  { id: "SH001", patient: "Sunita Rane", location: "Karve Nagar, Pune", date: "9 Mar 2026", time: "7:00 AM – 2:00 PM", type: "Morning", status: "confirmed" },
-  { id: "SH002", patient: "Jayant Kulkarni", location: "Deccan, Pune", date: "10 Mar 2026", time: "10:00 PM – 7:00 AM", type: "Night", status: "confirmed" },
-  { id: "SH003", patient: "Meena Joshi", location: "Kothrud, Pune", date: "11 Mar 2026", time: "7:00 AM – 7:00 PM", type: "Full Day", status: "pending" },
-];
+import { useMyCaregiver, useNurseBookings } from "@/hooks/useSupabaseData";
+import { format, isToday, isThisWeek, parseISO } from "date-fns";
 
 const shiftStatusConfig: Record<string, { label: string; className: string }> = {
   confirmed: { label: "Confirmed", className: "bg-success/10 text-success border-success/20" },
   pending: { label: "Pending", className: "bg-warning/10 text-warning border-warning/20" },
+  in_progress: { label: "In Progress", className: "bg-primary/10 text-primary border-primary/20" },
 };
 
 export default function NurseDashboard() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { data: caregiver, isLoading: cgLoading } = useMyCaregiver();
+  const { data: bookings, isLoading: bkLoading } = useNurseBookings(caregiver?.id);
+
+  const isLoading = cgLoading || bkLoading;
+
+  const upcomingBookings = (bookings || []).filter(b =>
+    ["confirmed", "pending", "in_progress"].includes(b.status)
+  );
+  const completedCount = (bookings || []).filter(b => b.status === "completed").length;
+  const todayCount = upcomingBookings.filter(b => b.shift_start && isToday(parseISO(b.shift_start))).length;
+  const weekCount = upcomingBookings.filter(b => b.shift_start && isThisWeek(parseISO(b.shift_start))).length;
+  const pendingCount = upcomingBookings.filter(b => b.status === "pending").length;
 
   return (
     <div className="min-h-screen bg-background">
@@ -43,10 +53,10 @@ export default function NurseDashboard() {
         {/* Quick Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { label: "Today's Shifts", value: "1", icon: Clock, type: "gradient-primary" },
-            { label: "This Week", value: "5", icon: CalendarDays, type: "gradient-success" },
-            { label: "Pending Offers", value: "2", icon: AlertCircle, type: "gradient-warning" },
-            { label: "Completed", value: "42", icon: CheckCircle2, type: "bg-muted" },
+            { label: "Today's Shifts", value: todayCount, icon: Clock, type: "gradient-primary" },
+            { label: "This Week", value: weekCount, icon: CalendarDays, type: "gradient-success" },
+            { label: "Pending Offers", value: pendingCount, icon: AlertCircle, type: "gradient-warning" },
+            { label: "Completed", value: completedCount, icon: CheckCircle2, type: "bg-muted" },
           ].map((stat) => (
             <Card key={stat.label} className="shadow-card border-border/50">
               <CardContent className="p-4 flex items-center gap-3">
@@ -54,7 +64,11 @@ export default function NurseDashboard() {
                   <stat.icon className="h-5 w-5 text-primary-foreground" />
                 </div>
                 <div>
-                  <p className="text-2xl font-heading font-bold text-foreground">{stat.value}</p>
+                  {isLoading ? (
+                    <Skeleton className="h-7 w-8" />
+                  ) : (
+                    <p className="text-2xl font-heading font-bold text-foreground">{stat.value}</p>
+                  )}
                   <p className="text-xs text-muted-foreground">{stat.label}</p>
                 </div>
               </CardContent>
@@ -75,26 +89,42 @@ export default function NurseDashboard() {
             </div>
           </CardHeader>
           <CardContent className="space-y-3">
-            {upcomingShifts.map((shift) => {
-              const sc = shiftStatusConfig[shift.status];
-              return (
-                <div key={shift.id} className="flex items-start justify-between p-4 rounded-lg bg-accent/30 border border-border/50">
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-2">
-                      <span className="font-medium text-foreground">{shift.patient}</span>
-                      <Badge variant="outline" className={sc.className}>{sc.label}</Badge>
-                      <Badge variant="secondary" className="text-xs">{shift.type}</Badge>
-                    </div>
-                    <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
-                      <span className="flex items-center gap-1"><CalendarDays className="h-3 w-3" />{shift.date}</span>
-                      <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{shift.time}</span>
-                      <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{shift.location}</span>
+            {isLoading ? (
+              Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-20 w-full" />)
+            ) : upcomingBookings.length === 0 ? (
+              <p className="text-sm text-muted-foreground text-center py-8">No upcoming shifts</p>
+            ) : (
+              upcomingBookings.slice(0, 5).map((booking) => {
+                const sc = shiftStatusConfig[booking.status] || shiftStatusConfig.pending;
+                const contactName = (booking as any).care_requests?.contact_name || "Patient";
+                const location = (booking as any).care_requests?.care_location;
+                const locationStr = location?.city ? `${location.area || ""}, ${location.city}`.replace(/^, /, "") : "—";
+                return (
+                  <div key={booking.id} className="flex items-start justify-between p-4 rounded-lg bg-accent/30 border border-border/50">
+                    <div className="space-y-1.5">
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium text-foreground">{contactName}</span>
+                        <Badge variant="outline" className={sc.className}>{sc.label}</Badge>
+                      </div>
+                      <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
+                        {booking.shift_start && (
+                          <span className="flex items-center gap-1">
+                            <CalendarDays className="h-3 w-3" />{format(parseISO(booking.shift_start), "d MMM yyyy")}
+                          </span>
+                        )}
+                        {booking.shift_start && booking.shift_end && (
+                          <span className="flex items-center gap-1">
+                            <Clock className="h-3 w-3" />
+                            {format(parseISO(booking.shift_start), "h:mm a")} – {format(parseISO(booking.shift_end), "h:mm a")}
+                          </span>
+                        )}
+                        <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{locationStr}</span>
+                      </div>
                     </div>
                   </div>
-                  <span className="text-xs font-mono text-muted-foreground">{shift.id}</span>
-                </div>
-              );
-            })}
+                );
+              })
+            )}
           </CardContent>
         </Card>
 

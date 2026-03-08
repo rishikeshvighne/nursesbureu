@@ -4,11 +4,12 @@ import {
   ArrowLeft, Upload, FileText, CheckCircle2, AlertTriangle,
   Clock, Trash2, Plus, Shield
 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { toast } from "@/components/ui/sonner";
 import {
@@ -16,67 +17,56 @@ import {
 } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import UserHeader from "@/components/UserHeader";
-
-interface Credential {
-  id: string;
-  name: string;
-  type: string;
-  issuer: string;
-  issueDate: string;
-  expiryDate: string | null;
-  status: "verified" | "pending" | "expiring" | "expired";
-  fileName: string;
-}
+import {
+  useMyCaregiver, useCaregiverCredentials,
+  useCreateCredential, useDeleteCredential
+} from "@/hooks/useSupabaseData";
 
 const statusConfig: Record<string, { label: string; icon: typeof CheckCircle2; className: string }> = {
   verified: { label: "Verified", icon: CheckCircle2, className: "bg-success/10 text-success border-success/20" },
   pending: { label: "Pending Review", icon: Clock, className: "bg-warning/10 text-warning border-warning/20" },
-  expiring: { label: "Expiring Soon", icon: AlertTriangle, className: "bg-warning/10 text-warning border-warning/20" },
   expired: { label: "Expired", icon: AlertTriangle, className: "bg-destructive/10 text-destructive border-destructive/20" },
 };
 
-const initialCredentials: Credential[] = [
-  { id: "CR001", name: "ANM Registration", type: "license", issuer: "Maharashtra State Nursing Council", issueDate: "2018-01-15", expiryDate: "2027-01-15", status: "verified", fileName: "anm_registration.pdf" },
-  { id: "CR002", name: "Wound Care Certification", type: "certification", issuer: "Indian Nursing Council", issueDate: "2022-06-01", expiryDate: "2026-06-01", status: "expiring", fileName: "wound_care_cert.pdf" },
-  { id: "CR003", name: "CPR/BLS Certification", type: "certification", issuer: "American Heart Association", issueDate: "2024-03-10", expiryDate: "2026-03-10", status: "expiring", fileName: "cpr_bls.pdf" },
-  { id: "CR004", name: "Police Verification", type: "background", issuer: "Pune City Police", issueDate: "2025-08-20", expiryDate: null, status: "verified", fileName: "police_clearance.pdf" },
-  { id: "CR005", name: "Geriatric Care Training", type: "certification", issuer: "TATA Memorial Hospital", issueDate: "2025-11-01", expiryDate: null, status: "pending", fileName: "geriatric_training.pdf" },
-];
-
 export default function NurseCredentials() {
   const navigate = useNavigate();
-  const [credentials, setCredentials] = useState<Credential[]>(initialCredentials);
+  const { data: caregiver } = useMyCaregiver();
+  const { data: credentials, isLoading } = useCaregiverCredentials(caregiver?.id);
+  const createCredential = useCreateCredential();
+  const deleteCredential = useDeleteCredential();
   const [showUpload, setShowUpload] = useState(false);
   const [newCred, setNewCred] = useState({ name: "", type: "certification", issuer: "", expiryDate: "" });
 
   const handleUpload = () => {
-    if (!newCred.name.trim() || !newCred.issuer.trim()) {
-      toast.error("Please fill in all required fields");
+    if (!newCred.name.trim()) {
+      toast.error("Please enter a document name");
       return;
     }
-    const cred: Credential = {
-      id: `CR${String(credentials.length + 1).padStart(3, "0")}`,
-      name: newCred.name,
-      type: newCred.type,
-      issuer: newCred.issuer,
-      issueDate: new Date().toISOString().split("T")[0],
-      expiryDate: newCred.expiryDate || null,
-      status: "pending",
-      fileName: `${newCred.name.toLowerCase().replace(/\s+/g, "_")}.pdf`,
-    };
-    setCredentials((prev) => [cred, ...prev]);
-    setNewCred({ name: "", type: "certification", issuer: "", expiryDate: "" });
-    setShowUpload(false);
-    toast.success("Credential uploaded — pending review");
+    if (!caregiver) return;
+    createCredential.mutate({
+      caregiver_id: caregiver.id,
+      credential_type: newCred.type,
+      document_name: newCred.name,
+      issue_date: new Date().toISOString().split("T")[0],
+      expiry_date: newCred.expiryDate || undefined,
+    }, {
+      onSuccess: () => {
+        setNewCred({ name: "", type: "certification", issuer: "", expiryDate: "" });
+        setShowUpload(false);
+      },
+    });
   };
 
   const handleDelete = (id: string) => {
-    setCredentials((prev) => prev.filter((c) => c.id !== id));
-    toast.info("Credential removed");
+    deleteCredential.mutate(id);
   };
 
-  const verifiedCount = credentials.filter((c) => c.status === "verified").length;
-  const expiringCount = credentials.filter((c) => c.status === "expiring" || c.status === "expired").length;
+  const allCreds = credentials || [];
+  const verifiedCount = allCreds.filter((c) => c.verification_status === "verified").length;
+  const expiringCount = allCreds.filter((c) => {
+    if (!c.expiry_date) return false;
+    return new Date(c.expiry_date) < new Date(Date.now() + 90 * 24 * 60 * 60 * 1000);
+  }).length;
 
   return (
     <div className="min-h-screen bg-background">
@@ -100,30 +90,35 @@ export default function NurseCredentials() {
         <div className="grid grid-cols-3 gap-3 mb-6">
           <Card className="shadow-card border-border/50">
             <CardContent className="p-3 text-center">
-              <p className="text-2xl font-heading font-bold text-foreground">{credentials.length}</p>
+              {isLoading ? <Skeleton className="h-8 w-8 mx-auto" /> : (
+                <p className="text-2xl font-heading font-bold text-foreground">{allCreds.length}</p>
+              )}
               <p className="text-xs text-muted-foreground">Total</p>
             </CardContent>
           </Card>
           <Card className="shadow-card border-border/50">
             <CardContent className="p-3 text-center">
-              <p className="text-2xl font-heading font-bold text-success">{verifiedCount}</p>
+              {isLoading ? <Skeleton className="h-8 w-8 mx-auto" /> : (
+                <p className="text-2xl font-heading font-bold text-success">{verifiedCount}</p>
+              )}
               <p className="text-xs text-muted-foreground">Verified</p>
             </CardContent>
           </Card>
           <Card className="shadow-card border-border/50">
             <CardContent className="p-3 text-center">
-              <p className={cn("text-2xl font-heading font-bold", expiringCount > 0 ? "text-warning" : "text-foreground")}>{expiringCount}</p>
-              <p className="text-xs text-muted-foreground">Expiring/Expired</p>
+              {isLoading ? <Skeleton className="h-8 w-8 mx-auto" /> : (
+                <p className={cn("text-2xl font-heading font-bold", expiringCount > 0 ? "text-warning" : "text-foreground")}>{expiringCount}</p>
+              )}
+              <p className="text-xs text-muted-foreground">Expiring Soon</p>
             </CardContent>
           </Card>
         </div>
 
-        {/* Expiring alert */}
         {expiringCount > 0 && (
           <div className="flex items-center gap-3 p-4 rounded-lg bg-warning/10 border border-warning/20 mb-6">
             <AlertTriangle className="h-5 w-5 text-warning shrink-0" />
             <div>
-              <p className="text-sm font-medium text-foreground">{expiringCount} credential(s) need attention</p>
+              <p className="text-sm font-medium text-foreground">{expiringCount} credential(s) expiring soon</p>
               <p className="text-xs text-muted-foreground">Please renew expiring documents to maintain your active status.</p>
             </div>
           </div>
@@ -131,54 +126,59 @@ export default function NurseCredentials() {
 
         {/* Credential list */}
         <div className="space-y-3">
-          {credentials.map((cred) => {
-            const sc = statusConfig[cred.status];
-            return (
-              <Card key={cred.id} className="shadow-card border-border/50">
-                <CardContent className="p-4">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex gap-3 flex-1">
-                      <div className={cn(
-                        "h-10 w-10 rounded-lg flex items-center justify-center shrink-0",
-                        cred.type === "license" ? "bg-primary/10" : cred.type === "background" ? "bg-info/10" : "bg-success/10"
-                      )}>
-                        {cred.type === "license" ? (
-                          <Shield className="h-5 w-5 text-primary" />
-                        ) : cred.type === "background" ? (
-                          <FileText className="h-5 w-5 text-info" />
-                        ) : (
-                          <FileText className="h-5 w-5 text-success" />
-                        )}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-medium text-foreground text-sm">{cred.name}</span>
-                          <Badge variant="outline" className={cn("text-xs", sc.className)}>
-                            <sc.icon className="h-3 w-3 mr-1" />{sc.label}
-                          </Badge>
-                        </div>
-                        <p className="text-xs text-muted-foreground mt-1">Issued by: {cred.issuer}</p>
-                        <div className="flex gap-3 text-xs text-muted-foreground mt-1">
-                          <span>Issued: {new Date(cred.issueDate).toLocaleDateString("en-IN")}</span>
-                          {cred.expiryDate && (
-                            <span className={cred.status === "expired" ? "text-destructive font-medium" : ""}>
-                              Expires: {new Date(cred.expiryDate).toLocaleDateString("en-IN")}
-                            </span>
+          {isLoading ? (
+            Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-24 w-full" />)
+          ) : allCreds.length === 0 ? (
+            <div className="text-center py-12">
+              <FileText className="h-10 w-10 text-muted-foreground/40 mx-auto mb-2" />
+              <p className="text-muted-foreground text-sm">No credentials uploaded yet.</p>
+            </div>
+          ) : (
+            allCreds.map((cred) => {
+              const sc = statusConfig[cred.verification_status] || statusConfig.pending;
+              const StatusIcon = sc.icon;
+              return (
+                <Card key={cred.id} className="shadow-card border-border/50">
+                  <CardContent className="p-4">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex gap-3 flex-1">
+                        <div className={cn(
+                          "h-10 w-10 rounded-lg flex items-center justify-center shrink-0",
+                          cred.credential_type === "license" ? "bg-primary/10" : cred.credential_type === "background" ? "bg-info/10" : "bg-success/10"
+                        )}>
+                          {cred.credential_type === "license" ? (
+                            <Shield className="h-5 w-5 text-primary" />
+                          ) : (
+                            <FileText className="h-5 w-5 text-success" />
                           )}
                         </div>
-                        <p className="text-[11px] text-muted-foreground/70 mt-1 flex items-center gap-1">
-                          <FileText className="h-3 w-3" /> {cred.fileName}
-                        </p>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-medium text-foreground text-sm">{cred.document_name}</span>
+                            <Badge variant="outline" className={cn("text-xs", sc.className)}>
+                              <StatusIcon className="h-3 w-3 mr-1" />{sc.label}
+                            </Badge>
+                          </div>
+                          <p className="text-xs text-muted-foreground mt-1">Type: {cred.credential_type}</p>
+                          <div className="flex gap-3 text-xs text-muted-foreground mt-1">
+                            {cred.issue_date && <span>Issued: {new Date(cred.issue_date).toLocaleDateString("en-IN")}</span>}
+                            {cred.expiry_date && (
+                              <span className={new Date(cred.expiry_date) < new Date() ? "text-destructive font-medium" : ""}>
+                                Expires: {new Date(cred.expiry_date).toLocaleDateString("en-IN")}
+                              </span>
+                            )}
+                          </div>
+                        </div>
                       </div>
+                      <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive" onClick={() => handleDelete(cred.id)}>
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
                     </div>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive" onClick={() => handleDelete(cred.id)}>
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })}
+                  </CardContent>
+                </Card>
+              );
+            })
+          )}
         </div>
 
         {/* Upload Dialog */}
@@ -206,10 +206,6 @@ export default function NurseCredentials() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Issuing Authority *</Label>
-                <Input value={newCred.issuer} onChange={(e) => setNewCred((p) => ({ ...p, issuer: e.target.value }))} placeholder="e.g. Maharashtra State Nursing Council" maxLength={200} />
-              </div>
-              <div className="space-y-2">
                 <Label>Expiry Date (if applicable)</Label>
                 <Input type="date" value={newCred.expiryDate} onChange={(e) => setNewCred((p) => ({ ...p, expiryDate: e.target.value }))} />
               </div>
@@ -221,7 +217,7 @@ export default function NurseCredentials() {
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={() => setShowUpload(false)}>Cancel</Button>
-              <Button onClick={handleUpload}>Upload & Submit</Button>
+              <Button onClick={handleUpload} disabled={createCredential.isPending}>Upload & Submit</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>

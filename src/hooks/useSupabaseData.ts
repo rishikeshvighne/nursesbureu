@@ -382,19 +382,198 @@ export function useCreateRating() {
   });
 }
 
+// ============ MY CAREGIVER (for nurse role) ============
+
+export function useMyCaregiver() {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ["my_caregiver", user?.id],
+    queryFn: async () => {
+      if (!user) return null;
+      const { data, error } = await supabase
+        .from("caregivers")
+        .select("*")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!user,
+  });
+}
+
+// ============ NURSE BOOKINGS (assigned to caregiver) ============
+
+export function useNurseBookings(caregiverId?: string) {
+  return useQuery({
+    queryKey: ["nurse_bookings", caregiverId],
+    queryFn: async () => {
+      if (!caregiverId) return [];
+      const { data, error } = await supabase
+        .from("bookings")
+        .select("*, care_requests(contact_name, care_location, service_category), agencies(legal_business_name)")
+        .eq("caregiver_id", caregiverId)
+        .order("shift_start", { ascending: true });
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!caregiverId,
+  });
+}
+
 // ============ NURSE CHECKINS ============
 
 export function useNurseCheckins(caregiverId?: string) {
   return useQuery({
     queryKey: ["nurse_checkins", caregiverId],
     queryFn: async () => {
-      let query = supabase.from("nurse_checkins").select("*, bookings(*)").order("created_at", { ascending: false });
-      if (caregiverId) query = query.eq("caregiver_id", caregiverId);
-      const { data, error } = await query;
+      if (!caregiverId) return [];
+      const { data, error } = await supabase
+        .from("nurse_checkins")
+        .select("*, bookings(*, care_requests(contact_name, care_location))")
+        .eq("caregiver_id", caregiverId)
+        .order("check_in_time", { ascending: false });
       if (error) throw error;
       return data;
     },
     enabled: !!caregiverId,
+  });
+}
+
+export function useCreateCheckin() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (checkinData: {
+      caregiver_id: string;
+      booking_id: string;
+      location_lat?: number;
+      location_lng?: number;
+      notes?: string;
+    }) => {
+      const { data, error } = await supabase
+        .from("nurse_checkins")
+        .insert(checkinData)
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["nurse_checkins"] });
+      toast({ title: "Checked in successfully" });
+    },
+    onError: (err: Error) => {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    },
+  });
+}
+
+export function useUpdateCheckin() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, updates }: { id: string; updates: { check_out_time?: string; notes?: string } }) => {
+      const { error } = await supabase
+        .from("nurse_checkins")
+        .update(updates)
+        .eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["nurse_checkins"] });
+      toast({ title: "Check-out recorded" });
+    },
+    onError: (err: Error) => {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    },
+  });
+}
+
+// ============ CAREGIVER CREDENTIALS ============
+
+export function useCaregiverCredentials(caregiverId?: string) {
+  return useQuery({
+    queryKey: ["caregiver_credentials", caregiverId],
+    queryFn: async () => {
+      if (!caregiverId) return [];
+      const { data, error } = await supabase
+        .from("caregiver_credentials")
+        .select("*")
+        .eq("caregiver_id", caregiverId)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!caregiverId,
+  });
+}
+
+export function useCreateCredential() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (credData: {
+      caregiver_id: string;
+      credential_type: string;
+      document_name: string;
+      document_url?: string;
+      issue_date?: string;
+      expiry_date?: string;
+    }) => {
+      const { data, error } = await supabase
+        .from("caregiver_credentials")
+        .insert(credData)
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["caregiver_credentials"] });
+      toast({ title: "Credential uploaded" });
+    },
+    onError: (err: Error) => {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    },
+  });
+}
+
+export function useDeleteCredential() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase
+        .from("caregiver_credentials")
+        .delete()
+        .eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["caregiver_credentials"] });
+      toast({ title: "Credential removed" });
+    },
+    onError: (err: Error) => {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    },
+  });
+}
+
+export function useUpdateCaregiver() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, updates }: { id: string; updates: Record<string, any> }) => {
+      const { error } = await supabase
+        .from("caregivers")
+        .update(updates)
+        .eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["my_caregiver"] });
+      queryClient.invalidateQueries({ queryKey: ["caregivers"] });
+      toast({ title: "Profile updated" });
+    },
+    onError: (err: Error) => {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    },
   });
 }
 
