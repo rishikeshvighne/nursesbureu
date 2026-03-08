@@ -631,6 +631,33 @@ export function useProfile(userId?: string) {
   });
 }
 
+export function useAllProfiles() {
+  return useQuery({
+    queryKey: ["all_profiles"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
+export function useAllUserRoles() {
+  return useQuery({
+    queryKey: ["all_user_roles"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("user_roles")
+        .select("*");
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
 export function useUpdateProfile() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -643,6 +670,7 @@ export function useUpdateProfile() {
     },
     onSuccess: (_, { userId }) => {
       queryClient.invalidateQueries({ queryKey: ["profile", userId] });
+      queryClient.invalidateQueries({ queryKey: ["all_profiles"] });
       toast({ title: "Profile updated" });
     },
     onError: (err: Error) => {
@@ -667,6 +695,28 @@ export function useUpdateAgency() {
       queryClient.invalidateQueries({ queryKey: ["agencies"] });
       queryClient.invalidateQueries({ queryKey: ["my_agency"] });
       toast({ title: "Agency updated" });
+    },
+    onError: (err: Error) => {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    },
+  });
+}
+
+// ============ UPDATE CARE REQUEST STATUS ============
+
+export function useUpdateCareRequest() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, updates }: { id: string; updates: Record<string, any> }) => {
+      const { error } = await supabase
+        .from("care_requests")
+        .update(updates)
+        .eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["care_requests"] });
+      toast({ title: "Care request updated" });
     },
     onError: (err: Error) => {
       toast({ title: "Error", description: err.message, variant: "destructive" });
