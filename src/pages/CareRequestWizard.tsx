@@ -22,6 +22,28 @@ const STEPS = [
   { id: 2, label: "Patient", icon: User },
   { id: 3, label: "Location", icon: MapPin },
   { id: 4, label: "Review", icon: ClipboardCheck },
+  { id: 5, label: "Match", icon: Star },
+];
+
+interface MatchedProvider {
+  id: string;
+  name: string;
+  agency: string;
+  specialization: string;
+  rating: number;
+  reviews: number;
+  hourlyRate: number;
+  distance: string;
+  available: boolean;
+  qualification: string;
+}
+
+const mockProviders: MatchedProvider[] = [
+  { id: "NR001", name: "Sunita Rane", agency: "Sahyadri Nursing Bureau", specialization: "Post-Surgery Care", rating: 4.8, reviews: 42, hourlyRate: 350, distance: "2.3 km", available: true, qualification: "GNM Nursing" },
+  { id: "NR002", name: "Asha Patil", agency: "MedConnect Services", specialization: "Elderly Care", rating: 4.5, reviews: 28, hourlyRate: 300, distance: "3.1 km", available: true, qualification: "ANM Nursing" },
+  { id: "NR003", name: "Kavita Deshpande", agency: "Pune HomeCare Solutions", specialization: "Chronic Illness", rating: 4.9, reviews: 56, hourlyRate: 400, distance: "4.5 km", available: true, qualification: "BSc Nursing" },
+  { id: "NR004", name: "Meena Shinde", agency: "CareFirst Nursing Services", specialization: "Palliative Care", rating: 4.3, reviews: 18, hourlyRate: 280, distance: "5.2 km", available: false, qualification: "GNM Nursing" },
+  { id: "NR005", name: "Rekha Joshi", agency: "Sahyadri Nursing Bureau", specialization: "Mother & Baby Care", rating: 4.7, reviews: 35, hourlyRate: 320, distance: "1.8 km", available: true, qualification: "BSc Nursing" },
 ];
 
 const SERVICE_TYPES = [
