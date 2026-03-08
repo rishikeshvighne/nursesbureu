@@ -114,9 +114,9 @@ export default function AdminFinance() {
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredPayments.length === 0 ? (
+                  {paginatedPayments.length === 0 ? (
                     <tr><td colSpan={9} className="px-4 py-8 text-center text-muted-foreground">No payments found</td></tr>
-                  ) : filteredPayments.map((p) => {
+                  ) : paginatedPayments.map((p) => {
                     const sc = paymentStatusConfig[p.payment_status] || paymentStatusConfig.pending;
                     return (
                       <tr key={p.id} className="border-b border-border/50 hover:bg-accent/20">
