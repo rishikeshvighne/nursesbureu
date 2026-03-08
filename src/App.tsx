@@ -40,6 +40,7 @@ import AdminFinance from "./pages/AdminFinance";
 import BookingDetail from "./pages/BookingDetail";
 import NotFound from "./pages/NotFound";
 import SEOManager from "./components/SEOManager";
+import LandingPage from "./pages/LandingPage";
 
 const queryClient = new QueryClient();
 
@@ -94,8 +95,8 @@ const App = () => (
               <Route path="/nurse/credentials" element={<ProtectedRoute allowedRoles={["nurse"]}><NurseCredentials /></ProtectedRoute>} />
               <Route path="/nurse/check-in" element={<ProtectedRoute allowedRoles={["nurse"]}><NurseCheckIn /></ProtectedRoute>} />
 
-              {/* Root redirect */}
-              <Route path="/" element={<Navigate to="/login" replace />} />
+              {/* Public landing */}
+              <Route path="/" element={<LandingPage />} />
 
               <Route path="*" element={<NotFound />} />
             </Routes>

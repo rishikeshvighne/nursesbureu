@@ -166,6 +166,10 @@ const seoConfig: Record<string, PageSEO> = {
     description: "Log your shift check-in and check-out times with GPS verification for active bookings.",
     noindex: true,
   },
+  "/": {
+    title: "NurseBureau — Professional Home Nursing & Caregiver Services in Pune",
+    description: "Book verified home nursing caregivers in Pune for elderly care, post-surgery recovery, chronic illness management, palliative care & more. Trusted by 2,000+ families.",
+  },
 };
 
 const defaultSEO: PageSEO = {
