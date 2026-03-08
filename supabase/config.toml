@@ -1,1 +1,4 @@
 project_id = "pnfcmriwzgfmpzbgqnxl"
+
+[functions.analyze-care-request]
+verify_jwt = false
