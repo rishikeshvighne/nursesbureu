@@ -45,10 +45,10 @@ const App = () => (
             <Route path="/admin/ai-management" element={<ProtectedRoute allowedRoles={["admin"]}><AIManagement /></ProtectedRoute>} />
             <Route path="/admin/settings" element={<ProtectedRoute allowedRoles={["admin"]}><SettingsPage /></ProtectedRoute>} />
 
-            {/* B2C Family routes */}
-            <Route path="/family" element={<ProtectedRoute allowedRoles={["b2c_family"]}><FamilyDashboard /></ProtectedRoute>} />
-            <Route path="/family/new-request" element={<ProtectedRoute allowedRoles={["b2c_family"]}><CareRequestWizard /></ProtectedRoute>} />
-            <Route path="/family/my-requests" element={<ProtectedRoute allowedRoles={["b2c_family"]}><MyRequests /></ProtectedRoute>} />
+            {/* B2C Family routes — wrapped with NotificationProvider */}
+            <Route path="/family" element={<ProtectedRoute allowedRoles={["b2c_family"]}><NotificationProvider><FamilyDashboard /></NotificationProvider></ProtectedRoute>} />
+            <Route path="/family/new-request" element={<ProtectedRoute allowedRoles={["b2c_family"]}><NotificationProvider><CareRequestWizard /></NotificationProvider></ProtectedRoute>} />
+            <Route path="/family/my-requests" element={<ProtectedRoute allowedRoles={["b2c_family"]}><NotificationProvider><MyRequests /></NotificationProvider></ProtectedRoute>} />
 
             {/* B2B Agency routes */}
             <Route path="/agency" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><AgencyDashboard /></ProtectedRoute>} />
