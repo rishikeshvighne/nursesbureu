@@ -173,7 +173,7 @@ export default function AvailabilityCalendar() {
                         "text-xs font-bold",
                         count >= 5 ? "text-success" : count >= 3 ? "text-warning" : "text-destructive"
                       )}>
-                        {count}/{mockCaregivers.length}
+                        {count}/{caregiverList.length}
                       </span>
                     </td>
                   ))}
