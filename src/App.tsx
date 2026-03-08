@@ -17,6 +17,7 @@ import AIManagement from "./pages/AIManagement";
 import SettingsPage from "./pages/SettingsPage";
 import FamilyDashboard from "./pages/FamilyDashboard";
 import CareRequestWizard from "./pages/CareRequestWizard";
+import MyRequests from "./pages/MyRequests";
 import AgencyDashboard from "./pages/AgencyDashboard";
 import NotFound from "./pages/NotFound";
 
@@ -46,6 +47,7 @@ const App = () => (
             {/* B2C Family routes */}
             <Route path="/family" element={<ProtectedRoute allowedRoles={["b2c_family"]}><FamilyDashboard /></ProtectedRoute>} />
             <Route path="/family/new-request" element={<ProtectedRoute allowedRoles={["b2c_family"]}><CareRequestWizard /></ProtectedRoute>} />
+            <Route path="/family/my-requests" element={<ProtectedRoute allowedRoles={["b2c_family"]}><MyRequests /></ProtectedRoute>} />
 
             {/* B2B Agency routes */}
             <Route path="/agency" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><AgencyDashboard /></ProtectedRoute>} />

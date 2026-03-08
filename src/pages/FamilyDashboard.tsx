@@ -99,11 +99,11 @@ export default function FamilyDashboard() {
         {/* Quick Actions */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {[
-            { icon: Phone, title: "Emergency Contact", desc: "Reach our 24/7 helpline", action: "Call Now" },
-            { icon: FileText, title: "View Invoices", desc: "Download payment receipts", action: "View All" },
-            { icon: ClipboardList, title: "Past Records", desc: "View care history", action: "View History" },
+            { icon: ClipboardList, title: "My Requests", desc: "Track care request progress", action: () => navigate("/family/my-requests") },
+            { icon: Phone, title: "Emergency Contact", desc: "Reach our 24/7 helpline", action: () => {} },
+            { icon: FileText, title: "View Invoices", desc: "Download payment receipts", action: () => {} },
           ].map((item) => (
-            <Card key={item.title} className="shadow-card border-border/50 hover:shadow-elevated transition-shadow cursor-pointer">
+            <Card key={item.title} className="shadow-card border-border/50 hover:shadow-elevated transition-shadow cursor-pointer" onClick={item.action}>
               <CardContent className="p-5 text-center space-y-2">
                 <item.icon className="h-8 w-8 text-primary mx-auto" />
                 <h3 className="font-heading font-semibold text-foreground text-sm">{item.title}</h3>
