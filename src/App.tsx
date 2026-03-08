@@ -2,13 +2,18 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { AuthProvider } from "@/contexts/AuthContext";
+import ProtectedRoute from "@/components/ProtectedRoute";
+import LoginPage from "./pages/LoginPage";
 import Dashboard from "./pages/Dashboard";
 import AgencyVetting from "./pages/AgencyVetting";
 import HelpDesk from "./pages/HelpDesk";
 import UserManagement from "./pages/UserManagement";
 import AIManagement from "./pages/AIManagement";
 import SettingsPage from "./pages/SettingsPage";
+import FamilyDashboard from "./pages/FamilyDashboard";
+import AgencyDashboard from "./pages/AgencyDashboard";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -19,15 +24,30 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/agencies" element={<AgencyVetting />} />
-          <Route path="/help-desk" element={<HelpDesk />} />
-          <Route path="/users" element={<UserManagement />} />
-          <Route path="/ai-management" element={<AIManagement />} />
-          <Route path="/settings" element={<SettingsPage />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+        <AuthProvider>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+
+            {/* Admin routes */}
+            <Route path="/admin" element={<ProtectedRoute allowedRoles={["admin"]}><Dashboard /></ProtectedRoute>} />
+            <Route path="/admin/agencies" element={<ProtectedRoute allowedRoles={["admin"]}><AgencyVetting /></ProtectedRoute>} />
+            <Route path="/admin/help-desk" element={<ProtectedRoute allowedRoles={["admin"]}><HelpDesk /></ProtectedRoute>} />
+            <Route path="/admin/users" element={<ProtectedRoute allowedRoles={["admin"]}><UserManagement /></ProtectedRoute>} />
+            <Route path="/admin/ai-management" element={<ProtectedRoute allowedRoles={["admin"]}><AIManagement /></ProtectedRoute>} />
+            <Route path="/admin/settings" element={<ProtectedRoute allowedRoles={["admin"]}><SettingsPage /></ProtectedRoute>} />
+
+            {/* B2C Family routes */}
+            <Route path="/family" element={<ProtectedRoute allowedRoles={["b2c_family"]}><FamilyDashboard /></ProtectedRoute>} />
+
+            {/* B2B Agency routes */}
+            <Route path="/agency" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><AgencyDashboard /></ProtectedRoute>} />
+
+            {/* Root redirect */}
+            <Route path="/" element={<Navigate to="/login" replace />} />
+
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
