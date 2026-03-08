@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "@/contexts/AuthContext";
-import { HeartPulse, UserPlus, Eye, EyeOff, AlertCircle, CheckCircle2, Users, Building2, Stethoscope } from "lucide-react";
+import { useAuth, roleHomePaths } from "@/contexts/AuthContext";
+import { HeartPulse, UserPlus, Eye, EyeOff, AlertCircle, CheckCircle2, Users, Building2, Stethoscope, Loader2 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
