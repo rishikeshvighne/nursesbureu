@@ -2,6 +2,7 @@ import { LogOut, HeartPulse } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import NotificationBell from "@/components/NotificationBell";
 
 export default function UserHeader() {
   const { user, logout } = useAuth();
@@ -21,8 +22,9 @@ export default function UserHeader() {
           </div>
           <span className="font-heading font-bold text-foreground">NurseBureau</span>
         </div>
-        <div className="flex items-center gap-3">
-          <span className="text-sm text-muted-foreground hidden sm:inline">{user?.email}</span>
+        <div className="flex items-center gap-2">
+          <NotificationBell />
+          <span className="text-sm text-muted-foreground hidden sm:inline ml-1">{user?.email}</span>
           <Button variant="outline" size="sm" onClick={handleLogout}>
             <LogOut className="h-4 w-4 mr-1" />Sign Out
           </Button>
