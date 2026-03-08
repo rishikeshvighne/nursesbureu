@@ -109,7 +109,7 @@ export default function CreateSupportTicket() {
   const backPath = isFamily ? "/family" : "/agency";
   const categories = isFamily ? familyCategories : agencyCategories;
   const bookings = isFamily ? familyBookings : agencyBookings;
-  const existingTickets = isFamily ? familyTickets : agencyTickets;
+  const [allTickets, setAllTickets] = useState(isFamily ? familyTickets : agencyTickets);
 
   // Form state
   const [subject, setSubject] = useState("");
@@ -119,6 +119,8 @@ export default function CreateSupportTicket() {
   const [description, setDescription] = useState("");
   const [attachmentName, setAttachmentName] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [viewingTicket, setViewingTicket] = useState<ExistingTicket | null>(null);
+  const [replyText, setReplyText] = useState("");
 
   // Validation
   const [errors, setErrors] = useState<Record<string, string>>({});
