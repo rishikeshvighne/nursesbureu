@@ -194,21 +194,21 @@ export default function LandingPage() {
               Book a Caregiver in 3 Simple Steps
             </h2>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+          <motion.div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto" initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} variants={staggerContainer}>
             {[
               { step: "1", title: "Tell Us Your Needs", desc: "Share patient details, care type, preferred schedule, and location through our simple booking form." },
               { step: "2", title: "Get Matched", desc: "Our AI-powered system matches you with verified caregivers based on specialization, availability, and proximity." },
               { step: "3", title: "Care Begins", desc: "Your matched caregiver arrives at your doorstep. Track shifts, manage billing, and rate the service — all in one app." },
             ].map((item) => (
-              <div key={item.step} className="relative text-center">
+              <motion.div key={item.step} className="relative text-center" variants={fadeUp}>
                 <div className="h-16 w-16 rounded-full gradient-primary flex items-center justify-center mx-auto mb-5">
                   <span className="text-2xl font-heading font-bold text-primary-foreground">{item.step}</span>
                 </div>
                 <h3 className="font-heading font-semibold text-foreground mb-2 text-lg">{item.title}</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">{item.desc}</p>
-              </div>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         </div>
       </section>
 
