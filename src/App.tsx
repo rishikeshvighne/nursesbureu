@@ -54,6 +54,8 @@ const App = () => (
 
             {/* B2B Agency routes */}
             <Route path="/agency" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><AgencyDashboard /></ProtectedRoute>} />
+            <Route path="/agency/staff" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><StaffRoster /></ProtectedRoute>} />
+            <Route path="/agency/calendar" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><AvailabilityCalendar /></ProtectedRoute>} />
 
             {/* Root redirect */}
             <Route path="/" element={<Navigate to="/login" replace />} />
