@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowLeft, Send, Paperclip, Link, AlertCircle,
-  CheckCircle2, TicketCheck, Upload
+  CheckCircle2, TicketCheck, Upload, MessageSquare
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
