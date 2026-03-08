@@ -81,7 +81,30 @@ export default function SignupPage() {
     }
   };
 
+  // When auto-confirm is enabled, the auth listener will set `user` immediately.
+  // Redirect to the role-appropriate home page once that happens.
+  useEffect(() => {
+    if (success && user) {
+      const dest = roleHomePaths[user.role] || "/";
+      navigate(dest, { replace: true });
+    }
+  }, [success, user, navigate]);
+
   if (success) {
+    // If user is already set (auto-confirm), show a brief loading state while redirecting
+    if (user) {
+      return (
+        <div className="min-h-screen bg-background flex items-center justify-center p-4">
+          <div className="w-full max-w-md text-center">
+            <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto mb-4" />
+            <h1 className="text-2xl font-heading font-bold text-foreground mb-2">Welcome!</h1>
+            <p className="text-muted-foreground">Redirecting to your dashboard…</p>
+          </div>
+        </div>
+      );
+    }
+
+    // Fallback: email verification required (auto-confirm is off)
     return (
       <div className="min-h-screen bg-background flex items-center justify-center p-4">
         <div className="w-full max-w-md text-center">
