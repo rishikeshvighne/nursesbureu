@@ -20,6 +20,8 @@ import FamilyDashboard from "./pages/FamilyDashboard";
 import CareRequestWizard from "./pages/CareRequestWizard";
 import MyRequests from "./pages/MyRequests";
 import AgencyDashboard from "./pages/AgencyDashboard";
+import StaffRoster from "./pages/StaffRoster";
+import AvailabilityCalendar from "./pages/AvailabilityCalendar";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
