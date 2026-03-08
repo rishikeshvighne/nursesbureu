@@ -77,6 +77,7 @@ const App = () => (
               <Route path="/agency/earnings" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><EarningsPayouts /></ProtectedRoute>} />
               <Route path="/agency/queue" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><FulfillmentQueue /></ProtectedRoute>} />
               <Route path="/agency/config" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><AgencyConfiguration /></ProtectedRoute>} />
+              <Route path="/agency/support" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><CreateSupportTicket /></ProtectedRoute>} />
 
               {/* Nurse/Caregiver routes */}
               <Route path="/nurse" element={<ProtectedRoute allowedRoles={["nurse"]}><NurseDashboard /></ProtectedRoute>} />
