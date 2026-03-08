@@ -1,10 +1,13 @@
-import { useState } from "react";
-import { Search, Shield, Building2, Users as UsersIcon, Stethoscope, Loader2 } from "lucide-react";
+import { useState, useMemo } from "react";
+import { Search, Shield, Building2, Users as UsersIcon, Stethoscope, Loader2, ChevronLeft, ChevronRight } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import AdminLayout from "@/components/AdminLayout";
 import { useAllProfiles, useAllUserRoles } from "@/hooks/useSupabaseData";
+
+const PAGE_SIZE = 20;
 
 type AppRole = "admin" | "b2c_family" | "b2b_manager" | "nurse";
 
