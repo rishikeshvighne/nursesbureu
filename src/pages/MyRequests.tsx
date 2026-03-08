@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  Clock, CheckCircle2, AlertCircle, Users, ArrowLeft, Plus,
+  Clock, CheckCircle2, AlertCircle, Users, ArrowLeft, Plus, ClipboardList,
   ChevronDown, ChevronUp, MapPin, Calendar, Stethoscope, Phone
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
