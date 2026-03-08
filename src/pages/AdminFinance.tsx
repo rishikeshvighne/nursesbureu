@@ -95,7 +95,7 @@ export default function AdminFinance() {
         <div className="space-y-4">
           <div className="relative max-w-sm">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input placeholder="Search payments…" value={paySearch} onChange={(e) => setPaySearch(e.target.value)} className="pl-9" />
+            <Input placeholder="Search payments…" value={paySearch} onChange={(e) => handleSearch(e.target.value)} className="pl-9" />
           </div>
           <div className="rounded-lg border border-border overflow-hidden">
             <div className="overflow-x-auto">
