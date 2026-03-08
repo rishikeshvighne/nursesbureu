@@ -167,6 +167,22 @@ export default function CreateSupportTicket() {
     }, 800);
   };
 
+  const handleReply = () => {
+    if (!replyText.trim() || !viewingTicket) return;
+    const newMsg: TicketMessage = {
+      id: `m${viewingTicket.messages.length + 1}`,
+      sender: user?.name || "You",
+      senderRole: "user",
+      message: replyText.trim(),
+      timestamp: new Date().toISOString(),
+    };
+    const updated = { ...viewingTicket, messages: [...viewingTicket.messages, newMsg] };
+    setViewingTicket(updated);
+    setAllTickets((prev) => prev.map((t) => t.id === updated.id ? updated : t));
+    setReplyText("");
+    toast.success("Reply sent!");
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <UserHeader />
