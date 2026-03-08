@@ -72,13 +72,26 @@ const agencyCategories = [
 ];
 
 const familyTickets: ExistingTicket[] = [
-  { id: "TK001", subject: "Caregiver did not arrive for morning shift", status: "open", createdAt: "8 Mar 2026", category: "service_quality" },
-  { id: "TK002", subject: "Incorrect billing amount on invoice #1204", status: "in_progress", createdAt: "7 Mar 2026", category: "billing" },
+  { id: "TK001", subject: "Caregiver did not arrive for morning shift", status: "open", createdAt: "8 Mar 2026", category: "service_quality", messages: [
+    { id: "m1", sender: "Suresh Rane", senderRole: "user", message: "My caregiver was supposed to arrive at 7 AM but hasn't shown up.", timestamp: "2026-03-08T08:30:00" },
+    { id: "m2", sender: "Support Team", senderRole: "admin", message: "We apologize for the inconvenience. We are contacting the agency to arrange a replacement.", timestamp: "2026-03-08T09:00:00" },
+  ]},
+  { id: "TK002", subject: "Incorrect billing amount on invoice #1204", status: "in_progress", createdAt: "7 Mar 2026", category: "billing", messages: [
+    { id: "m1", sender: "Sneha Deshpande", senderRole: "user", message: "I was charged ₹22,500 but my booking was only for ₹15,000.", timestamp: "2026-03-07T14:15:00" },
+    { id: "m2", sender: "Support Team", senderRole: "admin", message: "We're reviewing the invoice. Please allow 24 hours for investigation.", timestamp: "2026-03-07T16:00:00" },
+    { id: "m3", sender: "Sneha Deshpande", senderRole: "user", message: "Thank you, please update me once resolved.", timestamp: "2026-03-07T17:00:00" },
+  ]},
 ];
 
 const agencyTickets: ExistingTicket[] = [
-  { id: "TK003", subject: "Need to reschedule weekly visits", status: "in_progress", createdAt: "6 Mar 2026", category: "scheduling" },
-  { id: "TK005", subject: "Request for additional caregiver credentials", status: "resolved", createdAt: "4 Mar 2026", category: "general" },
+  { id: "TK003", subject: "Need to reschedule weekly visits", status: "in_progress", createdAt: "6 Mar 2026", category: "scheduling", messages: [
+    { id: "m1", sender: "Priya Patil", senderRole: "user", message: "We need to shift the Wednesday visits to Thursday for next 3 weeks.", timestamp: "2026-03-06T10:00:00" },
+    { id: "m2", sender: "Support Team", senderRole: "admin", message: "Noted. We'll update the schedule and notify the families.", timestamp: "2026-03-07T09:30:00" },
+  ]},
+  { id: "TK005", subject: "Request for additional caregiver credentials", status: "resolved", createdAt: "4 Mar 2026", category: "general", messages: [
+    { id: "m1", sender: "Rajesh Deshmukh", senderRole: "user", message: "Can we add GNM certification for our new staff members?", timestamp: "2026-03-04T11:20:00" },
+    { id: "m2", sender: "Support Team", senderRole: "admin", message: "Credentials section updated. Your staff can now upload GNM certificates.", timestamp: "2026-03-06T14:00:00" },
+  ]},
 ];
 
 const priorityOptions = [
