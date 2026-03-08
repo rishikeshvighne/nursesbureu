@@ -122,13 +122,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     email: string,
     password: string,
     fullName: string,
-    phone: string
+    phone: string,
+    role: string = "b2c_family"
   ): Promise<{ success: boolean; error?: string }> => {
     const { error } = await supabase.auth.signUp({
       email,
       password,
       options: {
-        data: { full_name: fullName, phone },
+        data: { full_name: fullName, phone, role },
         emailRedirectTo: window.location.origin,
       },
     });
