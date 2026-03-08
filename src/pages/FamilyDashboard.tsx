@@ -1,6 +1,6 @@
 import { 
   ClipboardList, Calendar, FileText, Phone, MapPin, 
-  Clock, CheckCircle2, AlertCircle, Plus, Users, Star, IndianRupee
+  Clock, CheckCircle2, AlertCircle, Plus, Users, Star, IndianRupee, Loader2
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -8,27 +8,30 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import UserHeader from "@/components/UserHeader";
+import { useBookings, useCareRequests, useSupportTickets } from "@/hooks/useSupabaseData";
 
-const mockBookings = [
-  { id: "BK045", caregiver: "Priya Nair", agency: "Sahyadri Nursing", status: "active", shift: "Morning (7AM–2PM)", date: "8 Mar 2026", location: "Kothrud, Pune" },
-  { id: "BK042", caregiver: "Ravi Kumar", agency: "CareFirst Services", status: "confirmed", shift: "Night (10PM–7AM)", date: "9 Mar 2026", location: "Karve Nagar, Pune" },
-  { id: "BK038", caregiver: "Anita Devi", agency: "MedConnect", status: "completed", shift: "Full Day", date: "5 Mar 2026", location: "Koregaon Park, Pune" },
-];
-
-const statusConfig = {
-  active: { label: "Active", className: "bg-success/10 text-success border-success/20" },
+const statusConfig: Record<string, { label: string; className: string }> = {
+  pending: { label: "Pending", className: "bg-warning/10 text-warning border-warning/20" },
   confirmed: { label: "Confirmed", className: "bg-info/10 text-info border-info/20" },
+  in_progress: { label: "Active", className: "bg-success/10 text-success border-success/20" },
   completed: { label: "Completed", className: "bg-muted text-muted-foreground border-border" },
+  cancelled: { label: "Cancelled", className: "bg-destructive/10 text-destructive border-destructive/20" },
 };
 
 export default function FamilyDashboard() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { data: bookings, isLoading: loadingBookings } = useBookings();
+  const { data: careRequests } = useCareRequests();
+  const { data: tickets } = useSupportTickets();
+
+  const activeBookings = bookings?.filter(b => ['confirmed', 'in_progress'].includes(b.status)) || [];
+  const pendingRequests = careRequests?.filter(r => ['pending', 'matched'].includes(r.status)) || [];
+  const openTickets = tickets?.filter(t => ['open', 'in_progress'].includes(t.status)) || [];
 
   return (
     <div className="min-h-screen bg-background">
       <UserHeader />
-      {/* Sub header */}
       <div className="border-b border-border bg-card px-4 md:px-8 py-4">
         <div className="max-w-5xl mx-auto flex items-center justify-between">
           <div>
@@ -45,10 +48,10 @@ export default function FamilyDashboard() {
         {/* Quick Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { label: "Active Bookings", value: "1", icon: CheckCircle2, type: "gradient-success" },
-            { label: "Pending Requests", value: "2", icon: Clock, type: "gradient-warning" },
-            { label: "Upcoming Shifts", value: "3", icon: Calendar, type: "gradient-primary" },
-            { label: "Open Tickets", value: "0", icon: AlertCircle, type: "bg-muted" },
+            { label: "Active Bookings", value: String(activeBookings.length), icon: CheckCircle2, type: "gradient-success" },
+            { label: "Pending Requests", value: String(pendingRequests.length), icon: Clock, type: "gradient-warning" },
+            { label: "Total Bookings", value: String(bookings?.length || 0), icon: Calendar, type: "gradient-primary" },
+            { label: "Open Tickets", value: String(openTickets.length), icon: AlertCircle, type: "bg-muted" },
           ].map((stat) => (
             <Card key={stat.label} className="shadow-card border-border/50">
               <CardContent className="p-4 flex items-center gap-3">
@@ -64,7 +67,7 @@ export default function FamilyDashboard() {
           ))}
         </div>
 
-        {/* Active Bookings */}
+        {/* Bookings */}
         <Card className="shadow-card border-border/50">
           <CardHeader>
             <CardTitle className="text-base font-heading font-semibold flex items-center gap-2">
@@ -73,26 +76,39 @@ export default function FamilyDashboard() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            {mockBookings.map((booking) => {
-              const sc = statusConfig[booking.status as keyof typeof statusConfig];
-              return (
-                <div key={booking.id} className="flex items-start justify-between p-4 rounded-lg bg-accent/30 border border-border/50">
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-2">
-                      <span className="font-medium text-foreground">{booking.caregiver}</span>
-                      <Badge variant="outline" className={sc.className}>{sc.label}</Badge>
+            {loadingBookings ? (
+              <div className="flex items-center justify-center py-8">
+                <Loader2 className="h-6 w-6 animate-spin text-primary" />
+              </div>
+            ) : !bookings?.length ? (
+              <p className="text-center py-8 text-muted-foreground text-sm">No bookings yet. Create a care request to get started.</p>
+            ) : (
+              bookings.slice(0, 5).map((booking) => {
+                const sc = statusConfig[booking.status] || statusConfig.pending;
+                const caregiverName = (booking as any).caregivers?.full_name || "Unassigned";
+                const agencyName = (booking as any).agencies?.legal_business_name || "—";
+                return (
+                  <div key={booking.id} className="flex items-start justify-between p-4 rounded-lg bg-accent/30 border border-border/50">
+                    <div className="space-y-1.5">
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium text-foreground">{caregiverName}</span>
+                        <Badge variant="outline" className={sc.className}>{sc.label}</Badge>
+                      </div>
+                      <p className="text-sm text-muted-foreground">{agencyName}</p>
+                      <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
+                        {booking.shift_start && (
+                          <span className="flex items-center gap-1">
+                            <Calendar className="h-3 w-3" />
+                            {new Date(booking.shift_start).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
+                          </span>
+                        )}
+                      </div>
                     </div>
-                    <p className="text-sm text-muted-foreground">{booking.agency}</p>
-                    <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
-                      <span className="flex items-center gap-1"><Calendar className="h-3 w-3" />{booking.date}</span>
-                      <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{booking.shift}</span>
-                      <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{booking.location}</span>
-                    </div>
+                    <span className="text-xs font-mono text-muted-foreground">{booking.id.slice(0, 8)}</span>
                   </div>
-                  <span className="text-xs font-mono text-muted-foreground">{booking.id}</span>
-                </div>
-              );
-            })}
+                );
+              })
+            )}
           </CardContent>
         </Card>
 
