@@ -24,6 +24,7 @@ import AgencyDashboard from "./pages/AgencyDashboard";
 import StaffRoster from "./pages/StaffRoster";
 import AvailabilityCalendar from "./pages/AvailabilityCalendar";
 import EarningsPayouts from "./pages/EarningsPayouts";
+import FulfillmentQueue from "./pages/FulfillmentQueue";
 import NurseDashboard from "./pages/NurseDashboard";
 import NurseProfile from "./pages/NurseProfile";
 import NurseShifts from "./pages/NurseShifts";
