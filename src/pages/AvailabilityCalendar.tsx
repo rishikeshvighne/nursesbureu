@@ -153,7 +153,7 @@ export default function AvailabilityCalendar() {
                                 "mx-auto h-8 w-12 rounded-md border flex items-center justify-center text-xs font-bold cursor-default transition-colors",
                                 cfg.className
                               )}
-                              title={`${cg.name} – ${cfg.label}`}
+                              title={`${cg.full_name} – ${cfg.label}`}
                             >
                               {cfg.short}
                             </div>
