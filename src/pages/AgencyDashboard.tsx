@@ -1,6 +1,6 @@
 import { 
   Users, CalendarDays, ClipboardCheck, TrendingUp,
-  UserPlus, Bell, MapPin, IndianRupee, Settings2
+  UserPlus, Bell, MapPin, IndianRupee, Settings2, TicketCheck
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
