@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 
-export type UserRole = "admin" | "b2c_family" | "b2b_manager";
+export type UserRole = "admin" | "b2c_family" | "b2b_manager" | "nurse";
 
 export interface AuthUser {
   id: string;
