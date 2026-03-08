@@ -147,6 +147,11 @@ export default function LoginPage() {
             ))}
           </div>
         </div>
+
+        <p className="text-center text-sm text-muted-foreground mt-4">
+          New here?{" "}
+          <Link to="/signup" className="text-primary font-medium hover:underline">Create an account</Link>
+        </p>
       </div>
     </div>
   );
