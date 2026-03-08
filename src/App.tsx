@@ -24,6 +24,11 @@ import AgencyDashboard from "./pages/AgencyDashboard";
 import StaffRoster from "./pages/StaffRoster";
 import AvailabilityCalendar from "./pages/AvailabilityCalendar";
 import EarningsPayouts from "./pages/EarningsPayouts";
+import NurseDashboard from "./pages/NurseDashboard";
+import NurseProfile from "./pages/NurseProfile";
+import NurseShifts from "./pages/NurseShifts";
+import NurseCredentials from "./pages/NurseCredentials";
+import NurseCheckIn from "./pages/NurseCheckIn";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -60,6 +65,13 @@ const App = () => (
               <Route path="/agency/staff" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><StaffRoster /></ProtectedRoute>} />
               <Route path="/agency/calendar" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><AvailabilityCalendar /></ProtectedRoute>} />
               <Route path="/agency/earnings" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><EarningsPayouts /></ProtectedRoute>} />
+
+              {/* Nurse/Caregiver routes */}
+              <Route path="/nurse" element={<ProtectedRoute allowedRoles={["nurse"]}><NurseDashboard /></ProtectedRoute>} />
+              <Route path="/nurse/profile" element={<ProtectedRoute allowedRoles={["nurse"]}><NurseProfile /></ProtectedRoute>} />
+              <Route path="/nurse/shifts" element={<ProtectedRoute allowedRoles={["nurse"]}><NurseShifts /></ProtectedRoute>} />
+              <Route path="/nurse/credentials" element={<ProtectedRoute allowedRoles={["nurse"]}><NurseCredentials /></ProtectedRoute>} />
+              <Route path="/nurse/check-in" element={<ProtectedRoute allowedRoles={["nurse"]}><NurseCheckIn /></ProtectedRoute>} />
 
               {/* Root redirect */}
               <Route path="/" element={<Navigate to="/login" replace />} />
