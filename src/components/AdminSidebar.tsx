@@ -1,10 +1,11 @@
 import { 
   Users, Building2, HeartPulse, TicketCheck, LayoutDashboard, 
-  Bot, Settings, ChevronLeft, Menu, X
+  Bot, Settings, ChevronLeft, Menu, X, LogOut
 } from "lucide-react";
-import { NavLink, useLocation } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useSidebarState } from "./SidebarContext";
+import { useAuth } from "@/contexts/AuthContext";
 
 const navItems = [
   { to: "/", icon: LayoutDashboard, label: "Dashboard" },
