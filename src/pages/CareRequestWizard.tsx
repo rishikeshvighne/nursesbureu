@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Check, Stethoscope, Calendar, User, MapPin, ClipboardCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Stethoscope, Calendar, User, MapPin, ClipboardCheck, Star, Search, SlidersHorizontal } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
