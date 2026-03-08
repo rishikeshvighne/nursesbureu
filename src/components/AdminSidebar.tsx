@@ -10,7 +10,9 @@ import { useAuth } from "@/contexts/AuthContext";
 const navItems = [
   { to: "/admin", icon: LayoutDashboard, label: "Dashboard" },
   { to: "/admin/agencies", icon: Building2, label: "Agency Vetting" },
+  { to: "/admin/requests", icon: ClipboardList, label: "Care Requests" },
   { to: "/admin/help-desk", icon: TicketCheck, label: "Help Desk" },
+  { to: "/admin/finance", icon: IndianRupee, label: "Finance" },
   { to: "/admin/users", icon: Users, label: "Users" },
   { to: "/admin/ai-management", icon: Bot, label: "AI Management" },
   { to: "/admin/settings", icon: Settings, label: "Settings" },
