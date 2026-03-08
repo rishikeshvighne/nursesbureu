@@ -29,6 +29,7 @@ import AvailabilityCalendar from "./pages/AvailabilityCalendar";
 import EarningsPayouts from "./pages/EarningsPayouts";
 import FulfillmentQueue from "./pages/FulfillmentQueue";
 import AgencyConfiguration from "./pages/AgencyConfiguration";
+import CreateSupportTicket from "./pages/CreateSupportTicket";
 import NurseDashboard from "./pages/NurseDashboard";
 import NurseProfile from "./pages/NurseProfile";
 import NurseShifts from "./pages/NurseShifts";
