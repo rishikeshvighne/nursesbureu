@@ -20,6 +20,8 @@ import FamilyDashboard from "./pages/FamilyDashboard";
 import CareRequestWizard from "./pages/CareRequestWizard";
 import MyRequests from "./pages/MyRequests";
 import AgencyDashboard from "./pages/AgencyDashboard";
+import StaffRoster from "./pages/StaffRoster";
+import AvailabilityCalendar from "./pages/AvailabilityCalendar";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -52,6 +54,8 @@ const App = () => (
 
             {/* B2B Agency routes */}
             <Route path="/agency" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><AgencyDashboard /></ProtectedRoute>} />
+            <Route path="/agency/staff" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><StaffRoster /></ProtectedRoute>} />
+            <Route path="/agency/calendar" element={<ProtectedRoute allowedRoles={["b2b_manager"]}><AvailabilityCalendar /></ProtectedRoute>} />
 
             {/* Root redirect */}
             <Route path="/" element={<Navigate to="/login" replace />} />

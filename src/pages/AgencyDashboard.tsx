@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
+import { useNavigate } from "react-router-dom";
 import UserHeader from "@/components/UserHeader";
 
 const mockRequests = [
@@ -22,6 +23,7 @@ const urgencyConfig = {
 
 export default function AgencyDashboard() {
   const { user } = useAuth();
+  const navigate = useNavigate();
 
   return (
     <div className="min-h-screen bg-background">
@@ -107,11 +109,11 @@ export default function AgencyDashboard() {
         {/* Quick Links */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {[
-            { icon: Users, title: "Staff Roster", desc: "Manage your caregivers" },
-            { icon: CalendarDays, title: "Availability Calendar", desc: "Update caregiver schedules" },
-            { icon: IndianRupee, title: "Earnings & Payouts", desc: "View financial summary" },
+            { icon: Users, title: "Staff Roster", desc: "Manage your caregivers", action: () => navigate("/agency/staff") },
+            { icon: CalendarDays, title: "Availability Calendar", desc: "Update caregiver schedules", action: () => navigate("/agency/calendar") },
+            { icon: IndianRupee, title: "Earnings & Payouts", desc: "View financial summary", action: () => {} },
           ].map((item) => (
-            <Card key={item.title} className="shadow-card border-border/50 hover:shadow-elevated transition-shadow cursor-pointer">
+            <Card key={item.title} className="shadow-card border-border/50 hover:shadow-elevated transition-shadow cursor-pointer" onClick={item.action}>
               <CardContent className="p-5 text-center space-y-2">
                 <item.icon className="h-8 w-8 text-primary mx-auto" />
                 <h3 className="font-heading font-semibold text-foreground text-sm">{item.title}</h3>
