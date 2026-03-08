@@ -223,29 +223,31 @@ export default function LandingPage() {
               Real stories from families who trust NurseBureau for their home healthcare needs.
             </p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <motion.div className="grid grid-cols-1 md:grid-cols-2 gap-6" initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} variants={staggerContainer}>
             {testimonials.map((t) => (
-              <Card key={t.name} className="shadow-card border-border/50">
-                <CardContent className="p-6">
-                  <div className="flex gap-0.5 mb-3">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star key={i} className={cn("h-4 w-4", i < t.rating ? "text-warning fill-warning" : "text-muted")} />
-                    ))}
-                  </div>
-                  <p className="text-sm text-muted-foreground leading-relaxed mb-4">"{t.text}"</p>
-                  <div className="flex items-center gap-3">
-                    <div className="h-10 w-10 rounded-full gradient-primary flex items-center justify-center shrink-0">
-                      <span className="text-xs font-bold text-primary-foreground">{t.avatar}</span>
+              <motion.div key={t.name} variants={fadeUp}>
+                <Card className="shadow-card border-border/50 h-full">
+                  <CardContent className="p-6">
+                    <div className="flex gap-0.5 mb-3">
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <Star key={i} className={cn("h-4 w-4", i < t.rating ? "text-warning fill-warning" : "text-muted")} />
+                      ))}
                     </div>
-                    <div>
-                      <p className="text-sm font-medium text-foreground">{t.name}</p>
-                      <p className="text-xs text-muted-foreground flex items-center gap-1"><MapPin className="h-3 w-3" /> {t.location}</p>
+                    <p className="text-sm text-muted-foreground leading-relaxed mb-4">"{t.text}"</p>
+                    <div className="flex items-center gap-3">
+                      <div className="h-10 w-10 rounded-full gradient-primary flex items-center justify-center shrink-0">
+                        <span className="text-xs font-bold text-primary-foreground">{t.avatar}</span>
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium text-foreground">{t.name}</p>
+                        <p className="text-xs text-muted-foreground flex items-center gap-1"><MapPin className="h-3 w-3" /> {t.location}</p>
+                      </div>
                     </div>
-                  </div>
-                </CardContent>
-              </Card>
+                  </CardContent>
+                </Card>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         </div>
       </section>
 
