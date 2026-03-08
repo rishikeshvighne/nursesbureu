@@ -12,3 +12,8 @@ Allow: /
 
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /nurse/
+Disallow: /agency/
+
+Sitemap: https://nursebureau.in/sitemap.xml
