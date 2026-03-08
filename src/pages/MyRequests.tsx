@@ -300,7 +300,9 @@ export default function MyRequests() {
               </Card>
             );
           })}
-        </div>
+            </div>
+          );
+        })()}
       </div>
     </div>
   );
