@@ -40,6 +40,7 @@ import AdminFinance from "./pages/AdminFinance";
 import BookingDetail from "./pages/BookingDetail";
 import NotFound from "./pages/NotFound";
 import SEOManager from "./components/SEOManager";
+import LandingPage from "./pages/LandingPage";
 
 const queryClient = new QueryClient();
 
