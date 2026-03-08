@@ -129,18 +129,18 @@ export default function AvailabilityCalendar() {
                 </tr>
               </thead>
               <tbody>
-                {mockCaregivers.map((cg) => {
+                {caregiverList.map((cg) => {
                   const shifts = schedule[cg.id];
                   return (
                     <tr key={cg.id} className="border-b border-border/50 hover:bg-accent/20">
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
                           <div className="h-7 w-7 rounded-full bg-primary/10 flex items-center justify-center text-primary font-heading font-bold text-[10px] shrink-0">
-                            {cg.name.split(" ").map((n) => n[0]).join("")}
+                            {cg.full_name.split(" ").map((n: string) => n[0]).join("").slice(0, 2)}
                           </div>
                           <div>
-                            <p className="text-sm font-medium text-foreground leading-tight">{cg.name}</p>
-                            <p className="text-[10px] text-muted-foreground">{cg.specialization}</p>
+                            <p className="text-sm font-medium text-foreground leading-tight">{cg.full_name}</p>
+                            <p className="text-[10px] text-muted-foreground">{cg.designation}</p>
                           </div>
                         </div>
                       </td>
