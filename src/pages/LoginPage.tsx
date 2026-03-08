@@ -7,15 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 
-const demoAccounts = [
-  { label: "Admin", email: "admin@nursesportal.in", password: "admin123", desc: "Full platform access" },
-  { label: "Patient Family", email: "suresh@family.in", password: "family123", desc: "Care request & booking" },
-  { label: "Agency Manager", email: "meera@carefirst.in", password: "agency123", desc: "Roster & fulfillment" },
-  { label: "Nurse/Caregiver", email: "priya@nurse.in", password: "nurse123", desc: "Shifts, profile & check-in" },
-];
-
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -25,41 +18,32 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  // Redirect if already logged in
+  if (isAuthenticated && user) {
+    const from = (location.state as any)?.from?.pathname;
+    navigate(from || roleHomePaths[user.role], { replace: true });
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     setLoading(true);
     const success = await login(email, password);
     setLoading(false);
-    if (success) {
-      // Get user from session to determine role home
-      const stored = sessionStorage.getItem("auth_user");
-      if (stored) {
-        const user = JSON.parse(stored);
-        const from = (location.state as any)?.from?.pathname;
-        navigate(from || roleHomePaths[user.role as keyof typeof roleHomePaths], { replace: true });
-      }
-    } else {
-      setError("Invalid email or password. Try a demo account below.");
+    if (!success) {
+      setError("Invalid email or password.");
     }
-  };
-
-  const fillDemo = (email: string, password: string) => {
-    setEmail(email);
-    setPassword(password);
-    setError("");
+    // Navigation happens automatically via AuthContext state change
   };
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
-      {/* Background decoration */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -right-40 w-96 h-96 rounded-full opacity-[0.04] gradient-primary" />
         <div className="absolute -bottom-40 -left-40 w-96 h-96 rounded-full opacity-[0.04] gradient-success" />
       </div>
 
       <div className="w-full max-w-md relative z-10">
-        {/* Logo */}
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center h-14 w-14 rounded-2xl gradient-primary mb-4">
             <HeartPulse className="h-7 w-7 text-primary-foreground" />
@@ -68,7 +52,6 @@ export default function LoginPage() {
           <p className="text-sm text-muted-foreground mt-1">Sign in to access your dashboard</p>
         </div>
 
-        {/* Login Card */}
         <Card className="shadow-elevated border-border/50">
           <CardContent className="p-6">
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -126,28 +109,6 @@ export default function LoginPage() {
             </form>
           </CardContent>
         </Card>
-
-        {/* Demo Accounts */}
-        <div className="mt-6">
-          <p className="text-xs text-muted-foreground text-center mb-3 uppercase tracking-wider font-medium">
-            Demo Accounts
-          </p>
-          <div className="grid gap-2">
-            {demoAccounts.map((acc) => (
-              <button
-                key={acc.email}
-                onClick={() => fillDemo(acc.email, acc.password)}
-                className="flex items-center justify-between p-3 rounded-lg bg-card border border-border hover:border-primary/30 hover:shadow-card transition-all text-left group"
-              >
-                <div>
-                  <p className="text-sm font-medium text-foreground group-hover:text-primary transition-colors">{acc.label}</p>
-                  <p className="text-xs text-muted-foreground">{acc.desc}</p>
-                </div>
-                <code className="text-xs text-muted-foreground bg-accent px-2 py-1 rounded">{acc.email.split("@")[0]}</code>
-              </button>
-            ))}
-          </div>
-        </div>
 
         <p className="text-center text-sm text-muted-foreground mt-4">
           New here?{" "}
