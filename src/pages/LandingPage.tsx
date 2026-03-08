@@ -3,6 +3,7 @@ import { HeartPulse, Shield, Clock, Star, Users, MapPin, Phone, ArrowRight, Chec
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import heroBanner from "@/assets/hero-banner.jpg";
 
 const services = [
   { icon: Home, title: "Elderly Care", desc: "Daily assistance, mobility support, medication management, and compassionate companionship for your loved ones at home.", color: "text-primary" },
