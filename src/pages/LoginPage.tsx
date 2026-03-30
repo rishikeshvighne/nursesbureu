@@ -9,7 +9,6 @@ import { Label } from "@/components/ui/label";
 
 export default function LoginPage() {
   const { login, isAuthenticated, user } = useAuth();
-  const navigate = useNavigate();
   const location = useLocation();
 
   const [email, setEmail] = useState("");
