@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, useLocation, Link } from "react-router-dom";
+import { Navigate, useLocation, Link } from "react-router-dom";
 import { useAuth, roleHomePaths } from "@/contexts/AuthContext";
 import { HeartPulse, LogIn, Eye, EyeOff, AlertCircle } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -9,7 +9,6 @@ import { Label } from "@/components/ui/label";
 
 export default function LoginPage() {
   const { login, isAuthenticated, user } = useAuth();
-  const navigate = useNavigate();
   const location = useLocation();
 
   const [email, setEmail] = useState("");
@@ -21,7 +20,7 @@ export default function LoginPage() {
   // Redirect if already logged in
   if (isAuthenticated && user) {
     const from = (location.state as any)?.from?.pathname;
-    navigate(from || roleHomePaths[user.role], { replace: true });
+    return <Navigate to={from || roleHomePaths[user.role]} replace />;
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
