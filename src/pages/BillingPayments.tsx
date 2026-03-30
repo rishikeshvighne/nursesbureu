@@ -1,111 +1,53 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  ArrowLeft, IndianRupee, Download, FileText, CheckCircle2,
-  Clock, AlertCircle, CreditCard, Filter, Search, Calendar,
-  Receipt, TrendingUp
+  ArrowLeft, IndianRupee, Download, CheckCircle2,
+  Clock, AlertCircle, CreditCard, Filter, Search, Loader2
 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { toast } from "@/components/ui/sonner";
 import UserHeader from "@/components/UserHeader";
+import { usePayments } from "@/hooks/useSupabaseData";
 
-interface Invoice {
-  id: string;
-  bookingId: string;
-  caregiver: string;
-  agency: string;
-  serviceType: string;
-  period: string;
-  shifts: number;
-  ratePerShift: number;
-  totalAmount: number;
-  status: "paid" | "pending" | "overdue" | "processing";
-  issuedDate: string;
-  dueDate: string;
-  paidDate: string | null;
-  paymentMethod: string | null;
-}
-
-const mockInvoices: Invoice[] = [
-  {
-    id: "INV-2026-001", bookingId: "BK045", caregiver: "Priya Nair", agency: "Sahyadri Nursing",
-    serviceType: "Post-Surgery Care", period: "1–7 Mar 2026", shifts: 7, ratePerShift: 3200,
-    totalAmount: 22400, status: "paid", issuedDate: "8 Mar 2026", dueDate: "15 Mar 2026",
-    paidDate: "8 Mar 2026", paymentMethod: "UPI"
-  },
-  {
-    id: "INV-2026-002", bookingId: "BK045", caregiver: "Priya Nair", agency: "Sahyadri Nursing",
-    serviceType: "Post-Surgery Care", period: "8–14 Mar 2026", shifts: 7, ratePerShift: 3200,
-    totalAmount: 22400, status: "pending", issuedDate: "8 Mar 2026", dueDate: "15 Mar 2026",
-    paidDate: null, paymentMethod: null
-  },
-  {
-    id: "INV-2026-003", bookingId: "BK042", caregiver: "Ravi Kumar", agency: "CareFirst Services",
-    serviceType: "Elderly Care", period: "15–21 Mar 2026", shifts: 7, ratePerShift: 2200,
-    totalAmount: 15400, status: "pending", issuedDate: "8 Mar 2026", dueDate: "22 Mar 2026",
-    paidDate: null, paymentMethod: null
-  },
-  {
-    id: "INV-2026-004", bookingId: "BK038", caregiver: "Anita Devi", agency: "MedConnect",
-    serviceType: "Chronic Illness", period: "1–14 Feb 2026", shifts: 14, ratePerShift: 2500,
-    totalAmount: 35000, status: "paid", issuedDate: "15 Feb 2026", dueDate: "22 Feb 2026",
-    paidDate: "16 Feb 2026", paymentMethod: "Net Banking"
-  },
-  {
-    id: "INV-2026-005", bookingId: "BK038", caregiver: "Anita Devi", agency: "MedConnect",
-    serviceType: "Chronic Illness", period: "15–28 Feb 2026", shifts: 14, ratePerShift: 2500,
-    totalAmount: 35000, status: "paid", issuedDate: "1 Mar 2026", dueDate: "8 Mar 2026",
-    paidDate: "2 Mar 2026", paymentMethod: "UPI"
-  },
-  {
-    id: "INV-2026-006", bookingId: "BK033", caregiver: "Suman Patil", agency: "LifeLine Staffing",
-    serviceType: "Physiotherapy", period: "20–26 Jan 2026", shifts: 7, ratePerShift: 1800,
-    totalAmount: 12600, status: "overdue", issuedDate: "27 Jan 2026", dueDate: "3 Feb 2026",
-    paidDate: null, paymentMethod: null
-  },
-];
-
-const statusConfig = {
-  paid: { label: "Paid", icon: CheckCircle2, className: "bg-success/10 text-success border-success/20" },
+const statusConfig: Record<string, { label: string; icon: any; className: string }> = {
   pending: { label: "Pending", icon: Clock, className: "bg-warning/10 text-warning border-warning/20" },
-  overdue: { label: "Overdue", icon: AlertCircle, className: "bg-destructive/10 text-destructive border-destructive/20" },
+  completed: { label: "Paid", icon: CheckCircle2, className: "bg-success/10 text-success border-success/20" },
+  failed: { label: "Failed", icon: AlertCircle, className: "bg-destructive/10 text-destructive border-destructive/20" },
   processing: { label: "Processing", icon: Clock, className: "bg-info/10 text-info border-info/20" },
 };
 
 export default function BillingPayments() {
   const navigate = useNavigate();
+  const { data: payments, isLoading } = usePayments();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
 
-  const filtered = mockInvoices.filter(inv => {
-    const matchSearch = inv.id.toLowerCase().includes(search.toLowerCase()) ||
-      inv.caregiver.toLowerCase().includes(search.toLowerCase()) ||
-      inv.serviceType.toLowerCase().includes(search.toLowerCase());
-    const matchStatus = statusFilter === "all" || inv.status === statusFilter;
+  const paymentList = payments || [];
+
+  const filtered = paymentList.filter(p => {
+    const matchSearch = !search.trim() ||
+      p.id.toLowerCase().includes(search.toLowerCase()) ||
+      (p as any).agencies?.legal_business_name?.toLowerCase().includes(search.toLowerCase());
+    const matchStatus = statusFilter === "all" || p.payment_status === statusFilter;
     return matchSearch && matchStatus;
   });
 
-  const totalPaid = mockInvoices.filter(i => i.status === "paid").reduce((s, i) => s + i.totalAmount, 0);
-  const totalPending = mockInvoices.filter(i => i.status === "pending").reduce((s, i) => s + i.totalAmount, 0);
-  const totalOverdue = mockInvoices.filter(i => i.status === "overdue").reduce((s, i) => s + i.totalAmount, 0);
+  const totalPaid = paymentList.filter(p => p.payment_status === "completed").reduce((s, p) => s + Number(p.amount), 0);
+  const totalPending = paymentList.filter(p => p.payment_status === "pending").reduce((s, p) => s + Number(p.amount), 0);
+  const totalFailed = paymentList.filter(p => p.payment_status === "failed").reduce((s, p) => s + Number(p.amount), 0);
 
-  const handlePay = (inv: Invoice) => {
-    toast.success(`Payment initiated for ${inv.id}`, {
-      description: `₹${inv.totalAmount.toLocaleString("en-IN")} via payment gateway`,
+  const handlePay = (payment: any) => {
+    toast.success(`Payment initiated for ${payment.id.slice(0, 8)}`, {
+      description: `₹${Number(payment.amount).toLocaleString("en-IN")} via payment gateway`,
     });
-  };
-
-  const handleDownload = (inv: Invoice) => {
-    toast.info(`Downloading receipt for ${inv.id}`);
   };
 
   return (
@@ -118,7 +60,7 @@ export default function BillingPayments() {
 
         <div className="mb-6">
           <h1 className="text-2xl font-heading font-bold text-foreground">Billing & Payments</h1>
-          <p className="text-sm text-muted-foreground">View invoices, make payments, and download receipts</p>
+          <p className="text-sm text-muted-foreground">View payments, make payments, and download receipts</p>
         </div>
 
         {/* Summary */}
@@ -151,8 +93,8 @@ export default function BillingPayments() {
                 <AlertCircle className="h-5 w-5 text-destructive" />
               </div>
               <div>
-                <p className="text-xs text-muted-foreground">Overdue</p>
-                <p className="text-xl font-heading font-bold text-destructive">₹{totalOverdue.toLocaleString("en-IN")}</p>
+                <p className="text-xs text-muted-foreground">Failed</p>
+                <p className="text-xl font-heading font-bold text-destructive">₹{totalFailed.toLocaleString("en-IN")}</p>
               </div>
             </CardContent>
           </Card>
@@ -162,7 +104,7 @@ export default function BillingPayments() {
         <div className="flex flex-col sm:flex-row gap-3 mb-5">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input placeholder="Search invoice, caregiver, or service…" className="pl-9" value={search} onChange={e => setSearch(e.target.value)} maxLength={100} />
+            <Input placeholder="Search by ID or agency…" className="pl-9" value={search} onChange={e => setSearch(e.target.value)} maxLength={100} />
           </div>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
             <SelectTrigger className="w-full sm:w-40">
@@ -171,86 +113,87 @@ export default function BillingPayments() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Status</SelectItem>
-              <SelectItem value="paid">Paid</SelectItem>
+              <SelectItem value="completed">Paid</SelectItem>
               <SelectItem value="pending">Pending</SelectItem>
-              <SelectItem value="overdue">Overdue</SelectItem>
+              <SelectItem value="failed">Failed</SelectItem>
             </SelectContent>
           </Select>
         </div>
 
-        {/* Invoices Table */}
+        {/* Payments Table */}
         <Card className="shadow-card border-border/50 overflow-hidden">
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow className="bg-muted/50">
-                  <TableHead className="font-heading">Invoice</TableHead>
-                  <TableHead className="font-heading">Service</TableHead>
-                  <TableHead className="font-heading">Period</TableHead>
-                  <TableHead className="font-heading text-right">Amount</TableHead>
-                  <TableHead className="font-heading">Status</TableHead>
-                  <TableHead className="font-heading">Due Date</TableHead>
-                  <TableHead className="font-heading w-28"></TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filtered.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={7} className="text-center py-10 text-muted-foreground">
-                      No invoices found matching your filters.
-                    </TableCell>
+          {isLoading ? (
+            <div className="flex items-center justify-center py-16">
+              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow className="bg-muted/50">
+                    <TableHead className="font-heading">Payment ID</TableHead>
+                    <TableHead className="font-heading">Agency</TableHead>
+                    <TableHead className="font-heading text-right">Amount</TableHead>
+                    <TableHead className="font-heading">Status</TableHead>
+                    <TableHead className="font-heading">Method</TableHead>
+                    <TableHead className="font-heading">Date</TableHead>
+                    <TableHead className="font-heading w-28"></TableHead>
                   </TableRow>
-                ) : (
-                  filtered.map(inv => {
-                    const sc = statusConfig[inv.status];
-                    return (
-                      <TableRow key={inv.id} className="hover:bg-accent/30">
-                        <TableCell>
-                          <div>
-                            <p className="font-medium text-foreground text-sm">{inv.id}</p>
-                            <p className="text-[11px] text-muted-foreground">{inv.bookingId}</p>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <div>
-                            <p className="text-sm text-foreground">{inv.serviceType}</p>
-                            <p className="text-[11px] text-muted-foreground">{inv.caregiver} · {inv.agency}</p>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <span className="text-sm text-foreground">{inv.period}</span>
-                          <p className="text-[11px] text-muted-foreground">{inv.shifts} shifts × ₹{inv.ratePerShift.toLocaleString("en-IN")}</p>
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <span className="font-heading font-bold text-foreground">₹{inv.totalAmount.toLocaleString("en-IN")}</span>
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant="outline" className={cn("text-xs", sc.className)}>
-                            <sc.icon className="h-3 w-3 mr-1" />{sc.label}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-sm text-muted-foreground">{inv.dueDate}</TableCell>
-                        <TableCell>
-                          <div className="flex gap-1">
-                            {(inv.status === "pending" || inv.status === "overdue") && (
-                              <Button size="sm" className="gradient-primary border-0 text-primary-foreground text-xs h-7 px-2" onClick={() => handlePay(inv)}>
-                                <CreditCard className="h-3 w-3 mr-1" /> Pay
-                              </Button>
-                            )}
-                            {inv.status === "paid" && (
-                              <Button variant="outline" size="sm" className="text-xs h-7 px-2" onClick={() => handleDownload(inv)}>
-                                <Download className="h-3 w-3 mr-1" /> Receipt
-                              </Button>
-                            )}
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })
-                )}
-              </TableBody>
-            </Table>
-          </div>
+                </TableHeader>
+                <TableBody>
+                  {filtered.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={7} className="text-center py-10 text-muted-foreground">
+                        {paymentList.length === 0 ? "No payments yet. Payments will appear here when bookings are confirmed." : "No payments match your filters."}
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    filtered.map(payment => {
+                      const sc = statusConfig[payment.payment_status] || statusConfig.pending;
+                      const StatusIcon = sc.icon;
+                      return (
+                        <TableRow key={payment.id} className="hover:bg-accent/30">
+                          <TableCell>
+                            <div>
+                              <p className="font-medium text-foreground text-sm">{payment.id.slice(0, 8)}</p>
+                              <p className="text-[11px] text-muted-foreground">{payment.booking_id.slice(0, 8)}</p>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <p className="text-sm text-foreground">{(payment as any).agencies?.legal_business_name || "—"}</p>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <span className="font-heading font-bold text-foreground">₹{Number(payment.amount).toLocaleString("en-IN")}</span>
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="outline" className={cn("text-xs", sc.className)}>
+                              <StatusIcon className="h-3 w-3 mr-1" />{sc.label}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-sm text-muted-foreground">{payment.payment_method || "—"}</TableCell>
+                          <TableCell className="text-sm text-muted-foreground">{new Date(payment.created_at).toLocaleDateString("en-IN")}</TableCell>
+                          <TableCell>
+                            <div className="flex gap-1">
+                              {payment.payment_status === "pending" && (
+                                <Button size="sm" className="gradient-primary border-0 text-primary-foreground text-xs h-7 px-2" onClick={() => handlePay(payment)}>
+                                  <CreditCard className="h-3 w-3 mr-1" /> Pay
+                                </Button>
+                              )}
+                              {payment.payment_status === "completed" && (
+                                <Button variant="outline" size="sm" className="text-xs h-7 px-2" onClick={() => toast.info("Receipt download coming soon")}>
+                                  <Download className="h-3 w-3 mr-1" /> Receipt
+                                </Button>
+                              )}
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })
+                  )}
+                </TableBody>
+              </Table>
+            </div>
+          )}
         </Card>
       </div>
     </div>

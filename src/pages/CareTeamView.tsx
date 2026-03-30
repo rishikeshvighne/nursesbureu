@@ -1,123 +1,30 @@
 import { useNavigate } from "react-router-dom";
 import {
-  ArrowLeft, Star, Shield, Phone, Mail, MapPin,
-  Clock, Award, CheckCircle2, Calendar, Stethoscope, User
+  ArrowLeft, Star, Shield, Phone, MapPin,
+  Clock, Award, CheckCircle2, Calendar, User, Loader2
 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import UserHeader from "@/components/UserHeader";
+import { useBookings } from "@/hooks/useSupabaseData";
 
-interface AssignedCaregiver {
-  id: string;
-  name: string;
-  photo: string;
-  specialization: string;
-  experience: string;
-  rating: number;
-  totalReviews: number;
-  certifications: string[];
-  languages: string[];
-  phone: string;
-  agency: string;
-  verifiedDate: string;
-  backgroundCheck: "cleared" | "pending";
-  booking: {
-    id: string;
-    patient: string;
-    shift: string;
-    status: "active" | "upcoming" | "completed";
-    startDate: string;
-    endDate: string | null;
-    location: string;
-  };
-}
-
-const mockCareTeam: AssignedCaregiver[] = [
-  {
-    id: "CG001",
-    name: "Priya Nair",
-    photo: "PN",
-    specialization: "Post-Surgery Care",
-    experience: "8 years",
-    rating: 4.9,
-    totalReviews: 47,
-    certifications: ["ANM Registration", "Wound Care Certified", "CPR/BLS"],
-    languages: ["English", "Hindi", "Marathi"],
-    phone: "+91 98765 43210",
-    agency: "Sahyadri Nursing Bureau",
-    verifiedDate: "Jan 2026",
-    backgroundCheck: "cleared",
-    booking: {
-      id: "BK045",
-      patient: "Sunita Rane",
-      shift: "Morning (7 AM – 2 PM)",
-      status: "active",
-      startDate: "10 Mar 2026",
-      endDate: "24 Mar 2026",
-      location: "Karve Nagar, Pune",
-    },
-  },
-  {
-    id: "CG002",
-    name: "Ravi Kumar",
-    photo: "RK",
-    specialization: "Elderly Care",
-    experience: "5 years",
-    rating: 4.7,
-    totalReviews: 32,
-    certifications: ["GNM", "Geriatric Care Specialist"],
-    languages: ["English", "Hindi"],
-    phone: "+91 87654 32109",
-    agency: "CareFirst Nursing Services",
-    verifiedDate: "Feb 2026",
-    backgroundCheck: "cleared",
-    booking: {
-      id: "BK042",
-      patient: "Ramesh Rane",
-      shift: "Night (10 PM – 7 AM)",
-      status: "upcoming",
-      startDate: "15 Mar 2026",
-      endDate: null,
-      location: "Kothrud, Pune",
-    },
-  },
-  {
-    id: "CG003",
-    name: "Anita Devi",
-    photo: "AD",
-    specialization: "Chronic Illness Management",
-    experience: "10 years",
-    rating: 4.8,
-    totalReviews: 63,
-    certifications: ["BSc Nursing", "Diabetes Management", "Palliative Care"],
-    languages: ["English", "Hindi", "Marathi"],
-    phone: "+91 76543 21098",
-    agency: "MedConnect Services",
-    verifiedDate: "Dec 2025",
-    backgroundCheck: "cleared",
-    booking: {
-      id: "BK038",
-      patient: "Ramesh Rane",
-      shift: "Night (10 PM – 7 AM)",
-      status: "completed",
-      startDate: "1 Feb 2026",
-      endDate: "28 Feb 2026",
-      location: "Kothrud, Pune",
-    },
-  },
-];
-
-const bookingStatusConfig = {
-  active: { label: "Active Now", className: "bg-success/10 text-success border-success/20" },
-  upcoming: { label: "Upcoming", className: "bg-info/10 text-info border-info/20" },
+const bookingStatusConfig: Record<string, { label: string; className: string }> = {
+  confirmed: { label: "Upcoming", className: "bg-info/10 text-info border-info/20" },
+  in_progress: { label: "Active Now", className: "bg-success/10 text-success border-success/20" },
   completed: { label: "Completed", className: "bg-muted text-muted-foreground border-border" },
+  pending: { label: "Pending", className: "bg-warning/10 text-warning border-warning/20" },
+  cancelled: { label: "Cancelled", className: "bg-destructive/10 text-destructive border-destructive/20" },
 };
 
 export default function CareTeamView() {
   const navigate = useNavigate();
+  const { data: bookings, isLoading } = useBookings();
+
+  // Only show bookings that have a caregiver assigned
+  const assignedBookings = bookings?.filter(b => b.caregiver_id) || [];
 
   return (
     <div className="min-h-screen bg-background">
@@ -132,117 +39,108 @@ export default function CareTeamView() {
           <p className="text-sm text-muted-foreground">View profiles of your assigned caregivers</p>
         </div>
 
-        <div className="space-y-6">
-          {mockCareTeam.map((cg) => {
-            const bs = bookingStatusConfig[cg.booking.status];
-            return (
-              <Card key={cg.id} className="shadow-card border-border/50 overflow-hidden">
-                <CardContent className="p-0">
-                  {/* Header with avatar and core info */}
-                  <div className="p-5 md:p-6">
-                    <div className="flex items-start gap-4">
-                      <div className="h-16 w-16 rounded-2xl bg-primary/10 flex items-center justify-center text-primary font-heading font-bold text-xl shrink-0">
-                        {cg.photo}
-                      </div>
-                      <div className="flex-1 min-w-0 space-y-1.5">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <h3 className="font-heading font-bold text-lg text-foreground">{cg.name}</h3>
-                          <Badge variant="outline" className={bs.className}>{bs.label}</Badge>
+        {isLoading ? (
+          <div className="flex items-center justify-center py-16">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
+        ) : assignedBookings.length === 0 ? (
+          <Card className="shadow-card border-border/50">
+            <CardContent className="p-8 text-center">
+              <User className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
+              <p className="text-muted-foreground">No caregivers assigned yet.</p>
+              <p className="text-sm text-muted-foreground mt-1">Once a caregiver is matched to your booking, they will appear here.</p>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="space-y-6">
+            {assignedBookings.map((booking) => {
+              const caregiver = (booking as any).caregivers;
+              const agency = (booking as any).agencies;
+              const bs = bookingStatusConfig[booking.status] || bookingStatusConfig.pending;
+              const caregiverName = caregiver?.full_name || "Assigned Caregiver";
+              const initials = caregiverName.split(" ").map((n: string) => n[0]).join("").slice(0, 2).toUpperCase();
+
+              return (
+                <Card key={booking.id} className="shadow-card border-border/50 overflow-hidden">
+                  <CardContent className="p-0">
+                    <div className="p-5 md:p-6">
+                      <div className="flex items-start gap-4">
+                        <div className="h-16 w-16 rounded-2xl bg-primary/10 flex items-center justify-center text-primary font-heading font-bold text-xl shrink-0">
+                          {initials}
                         </div>
-                        <p className="text-sm text-muted-foreground">{cg.specialization} · {cg.experience}</p>
-                        <div className="flex items-center gap-3 flex-wrap">
-                          <span className="flex items-center gap-1 text-sm">
-                            <Star className="h-4 w-4 text-warning fill-warning" />
-                            <span className="font-semibold text-foreground">{cg.rating}</span>
-                            <span className="text-muted-foreground">({cg.totalReviews} reviews)</span>
-                          </span>
-                          <span className="flex items-center gap-1 text-xs text-success">
-                            <Shield className="h-3.5 w-3.5" /> Background Verified
-                          </span>
-                        </div>
-                      </div>
-                      <Button variant="outline" size="sm" className="shrink-0 hidden sm:flex">
-                        <Phone className="h-4 w-4 mr-1" /> Contact
-                      </Button>
-                    </div>
-                  </div>
-
-                  <Separator />
-
-                  {/* Details grid */}
-                  <div className="p-5 md:p-6 grid grid-cols-1 md:grid-cols-3 gap-5">
-                    {/* Booking info */}
-                    <div className="space-y-2">
-                      <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Assignment</h4>
-                      <div className="space-y-1.5 text-sm">
-                        <p className="flex items-center gap-1.5 text-foreground">
-                          <User className="h-3.5 w-3.5 text-muted-foreground" />
-                          Patient: <span className="font-medium">{cg.booking.patient}</span>
-                        </p>
-                        <p className="flex items-center gap-1.5 text-foreground">
-                          <Clock className="h-3.5 w-3.5 text-muted-foreground" />
-                          {cg.booking.shift}
-                        </p>
-                        <p className="flex items-center gap-1.5 text-foreground">
-                          <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
-                          {cg.booking.startDate}{cg.booking.endDate ? ` – ${cg.booking.endDate}` : " – Ongoing"}
-                        </p>
-                        <p className="flex items-center gap-1.5 text-foreground">
-                          <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
-                          {cg.booking.location}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Credentials */}
-                    <div className="space-y-2">
-                      <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Credentials</h4>
-                      <div className="space-y-1.5">
-                        {cg.certifications.map((cert) => (
-                          <p key={cert} className="text-sm flex items-center gap-1.5 text-foreground">
-                            <Award className="h-3.5 w-3.5 text-primary" />
-                            {cert}
+                        <div className="flex-1 min-w-0 space-y-1.5">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <h3 className="font-heading font-bold text-lg text-foreground">{caregiverName}</h3>
+                            <Badge variant="outline" className={bs.className}>{bs.label}</Badge>
+                          </div>
+                          <p className="text-sm text-muted-foreground">
+                            {caregiver?.designation || "Caregiver"}
+                            {caregiver?.years_of_experience ? ` · ${caregiver.years_of_experience} years exp.` : ""}
                           </p>
-                        ))}
+                          <span className="flex items-center gap-1 text-xs text-success">
+                            <Shield className="h-3.5 w-3.5" />
+                            {caregiver?.background_check_status === "cleared" ? "Background Verified" : "Verification Pending"}
+                          </span>
+                        </div>
                       </div>
-                      <p className="text-xs text-muted-foreground mt-1">
-                        <CheckCircle2 className="h-3 w-3 inline mr-1 text-success" />
-                        Verified since {cg.verifiedDate}
-                      </p>
                     </div>
 
-                    {/* Agency & Languages */}
-                    <div className="space-y-2">
-                      <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Details</h4>
-                      <div className="space-y-1.5 text-sm">
-                        <p className="text-foreground">
-                          <span className="text-muted-foreground">Agency:</span> {cg.agency}
-                        </p>
-                        <p className="text-foreground">
-                          <span className="text-muted-foreground">Languages:</span> {cg.languages.join(", ")}
-                        </p>
-                        <p className="text-foreground flex items-center gap-1.5">
-                          <Phone className="h-3.5 w-3.5 text-muted-foreground" />
-                          {cg.phone}
-                        </p>
+                    <Separator />
+
+                    <div className="p-5 md:p-6 grid grid-cols-1 md:grid-cols-3 gap-5">
+                      <div className="space-y-2">
+                        <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Assignment</h4>
+                        <div className="space-y-1.5 text-sm">
+                          {booking.shift_start && (
+                            <p className="flex items-center gap-1.5 text-foreground">
+                              <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
+                              {new Date(booking.shift_start).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                              {booking.shift_end ? ` – ${new Date(booking.shift_end).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}` : " – Ongoing"}
+                            </p>
+                          )}
+                          {booking.notes && (
+                            <p className="flex items-center gap-1.5 text-foreground">
+                              <Clock className="h-3.5 w-3.5 text-muted-foreground" />
+                              {booking.notes}
+                            </p>
+                          )}
+                        </div>
                       </div>
-                      {cg.booking.status === "completed" && (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="mt-2 text-xs"
-                          onClick={() => navigate("/family/ratings")}
-                        >
-                          <Star className="h-3.5 w-3.5 mr-1" /> Rate this Caregiver
-                        </Button>
-                      )}
+
+                      <div className="space-y-2">
+                        <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Languages</h4>
+                        <div className="space-y-1.5">
+                          {Array.isArray(caregiver?.languages) && caregiver.languages.length > 0 ? (
+                            <p className="text-sm text-foreground">{(caregiver.languages as string[]).join(", ")}</p>
+                          ) : (
+                            <p className="text-sm text-muted-foreground">Not specified</p>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="space-y-2">
+                        <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Agency</h4>
+                        <div className="space-y-1.5 text-sm">
+                          <p className="text-foreground">{agency?.legal_business_name || "—"}</p>
+                          {booking.status === "completed" && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="mt-2 text-xs"
+                              onClick={() => navigate("/family/ratings")}
+                            >
+                              <Star className="h-3.5 w-3.5 mr-1" /> Rate this Caregiver
+                            </Button>
+                          )}
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );
