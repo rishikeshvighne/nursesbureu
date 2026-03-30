@@ -21,7 +21,7 @@ export default function LoginPage() {
   // Redirect if already logged in
   if (isAuthenticated && user) {
     const from = (location.state as any)?.from?.pathname;
-    navigate(from || roleHomePaths[user.role], { replace: true });
+    return <Navigate to={from || roleHomePaths[user.role]} replace />;
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
