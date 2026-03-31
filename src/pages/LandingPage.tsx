@@ -4,7 +4,8 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import heroBanner from "@/assets/hero-banner.jpg";
+import heroBanner960 from "@/assets/hero-banner-960w.jpg";
+import heroBanner1920 from "@/assets/hero-banner-1920w.jpg";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 30 },
