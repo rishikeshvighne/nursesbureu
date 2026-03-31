@@ -4,7 +4,8 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import heroBanner from "@/assets/hero-banner.jpg";
+import heroBanner960 from "@/assets/hero-banner-960w.jpg";
+import heroBanner1920 from "@/assets/hero-banner-1920w.jpg";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 30 },
@@ -120,12 +121,15 @@ export default function LandingPage() {
             </motion.div>
             <motion.div className="hidden lg:block" initial="hidden" whileInView="visible" viewport={{ once: true }} variants={scaleIn}>
               <img
-                src={heroBanner}
+                srcSet={`${heroBanner960} 960w, ${heroBanner1920} 1920w`}
+                sizes="(max-width: 1024px) 100vw, 584px"
+                src={heroBanner960}
                 alt="Professional caregiver providing compassionate home nursing care to an elderly patient in Pune"
                 className="rounded-2xl shadow-elevated object-cover w-full h-[480px]"
                 loading="eager"
+                fetchPriority="high"
                 width={960}
-                height={480}
+                height={540}
               />
             </motion.div>
           </div>
