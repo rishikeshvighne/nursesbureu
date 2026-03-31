@@ -2,3 +2,12 @@ project_id = "pnfcmriwzgfmpzbgqnxl"
 
 [functions.analyze-care-request]
 verify_jwt = false
+
+[functions.generate-invoice]
+verify_jwt = false
+
+[functions.calculate-payouts]
+verify_jwt = false
+
+[functions.booking-status-webhook]
+verify_jwt = false
