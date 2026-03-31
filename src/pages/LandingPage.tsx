@@ -121,12 +121,15 @@ export default function LandingPage() {
             </motion.div>
             <motion.div className="hidden lg:block" initial="hidden" whileInView="visible" viewport={{ once: true }} variants={scaleIn}>
               <img
-                src={heroBanner}
+                srcSet={`${heroBanner960} 960w, ${heroBanner1920} 1920w`}
+                sizes="(max-width: 1024px) 100vw, 584px"
+                src={heroBanner960}
                 alt="Professional caregiver providing compassionate home nursing care to an elderly patient in Pune"
                 className="rounded-2xl shadow-elevated object-cover w-full h-[480px]"
                 loading="eager"
+                fetchPriority="high"
                 width={960}
-                height={480}
+                height={540}
               />
             </motion.div>
           </div>
