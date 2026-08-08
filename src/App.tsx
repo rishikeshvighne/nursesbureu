@@ -44,6 +44,7 @@ import BookingDetail from "./pages/BookingDetail";
 import NotFound from "./pages/NotFound";
 import SEOManager from "./components/SEOManager";
 import LandingPage from "./pages/LandingPage";
+import OAuthConsent from "./pages/OAuthConsent";
 
 const queryClient = new QueryClient();
 
@@ -101,6 +102,9 @@ const App = () => (
               <Route path="/nurse/shifts" element={<ProtectedRoute allowedRoles={["nurse"]}><OnboardingGate><NurseShifts /></OnboardingGate></ProtectedRoute>} />
               <Route path="/nurse/credentials" element={<ProtectedRoute allowedRoles={["nurse"]}><OnboardingGate><NurseCredentials /></OnboardingGate></ProtectedRoute>} />
               <Route path="/nurse/check-in" element={<ProtectedRoute allowedRoles={["nurse"]}><OnboardingGate><NurseCheckIn /></OnboardingGate></ProtectedRoute>} />
+
+              {/* OAuth consent for agent integrations (MCP) */}
+              <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
 
               {/* Public landing */}
               <Route path="/" element={<LandingPage />} />
