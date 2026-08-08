@@ -1,13 +1,11 @@
 import { useState } from "react";
-import { CheckCircle2, XCircle, Clock, FileText, MapPin, Eye, Loader2 } from "lucide-react";
+import { CheckCircle2, XCircle, FileText, MapPin, Eye, Loader2 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useAgencies, useUpdateAgencyStatus } from "@/hooks/useSupabaseData";
 import AdminLayout from "@/components/AdminLayout";
-import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter
-} from "@/components/ui/dialog";
+import AgencyReviewSheet, { type ReviewAgency } from "@/components/AgencyReviewSheet";
 
 const statusConfig = {
   pending: { label: "Pending Review", className: "bg-warning/10 text-warning border-warning/20" },
@@ -18,7 +16,7 @@ const statusConfig = {
 export default function AgencyVetting() {
   const { data: agencies, isLoading } = useAgencies();
   const updateStatus = useUpdateAgencyStatus();
-  const [selectedAgency, setSelectedAgency] = useState<any>(null);
+  const [selectedAgency, setSelectedAgency] = useState<ReviewAgency | null>(null);
   const [filter, setFilter] = useState<"all" | "pending" | "approved" | "rejected">("all");
 
   const agencyList = agencies || [];
@@ -29,6 +27,7 @@ export default function AgencyVetting() {
     updateStatus.mutate({ id, status });
     setSelectedAgency(null);
   };
+
 
   return (
     <AdminLayout>
