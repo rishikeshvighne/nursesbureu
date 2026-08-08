@@ -17,10 +17,14 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  // Same-origin relative path preserved across auth (e.g. OAuth consent)
+  const nextParam = new URLSearchParams(location.search).get("next");
+  const nextPath = nextParam && /^\/(?!\/)/.test(nextParam) ? nextParam : null;
+
   // Redirect if already logged in
   if (isAuthenticated && user) {
     const from = (location.state as any)?.from?.pathname;
-    return <Navigate to={from || roleHomePaths[user.role]} replace />;
+    return <Navigate to={nextPath || from || roleHomePaths[user.role]} replace />;
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
