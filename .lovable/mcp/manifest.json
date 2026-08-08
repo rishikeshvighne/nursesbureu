@@ -1,0 +1,177 @@
+{
+  "version": 1,
+  "sdk_version": "0.26.1",
+  "path": "/mcp",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://pnfcmriwzgfmpzbgqnxl.supabase.co/auth/v1",
+    "accepted_audiences": [
+      "authenticated"
+    ]
+  },
+  "mcp": {
+    "server": {
+      "name": "nurses-bureau-pune",
+      "version": "0.1.0",
+      "title": "Nurses Bureau Pune"
+    },
+    "tools": [
+      {
+        "name": "get_my_profile",
+        "title": "Get my profile",
+        "description": "Return the signed-in user's profile and platform role.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {}
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_care_requests",
+        "title": "List care requests",
+        "description": "List care requests visible to the signed-in user, newest first.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "description": "Optional status filter, e.g. pending, matched, closed."
+            },
+            "limit": {
+              "type": "integer",
+              "description": "Maximum rows to return (default 20, max 100)."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_care_request",
+        "title": "Get care request",
+        "description": "Fetch one care request by id, including its bookings.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "Care request UUID."
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "create_care_request",
+        "title": "Create care request",
+        "description": "Create a new home-care request for the signed-in family user.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "service_category": {
+              "type": "string",
+              "description": "Type of care, e.g. elderly care, post-surgical nursing."
+            },
+            "start_date": {
+              "type": "string",
+              "description": "Care start date in YYYY-MM-DD format."
+            },
+            "care_duration": {
+              "type": "string",
+              "description": "How long care is needed, e.g. 2 weeks, ongoing."
+            },
+            "frequency": {
+              "type": "string",
+              "description": "How often care is needed, e.g. daily, weekdays."
+            },
+            "qualitative_needs": {
+              "type": "string",
+              "description": "Free-text description of the patient's needs."
+            },
+            "patient_age": {
+              "type": "integer",
+              "description": "Patient age in years."
+            },
+            "patient_gender": {
+              "type": "string",
+              "description": "Patient gender."
+            },
+            "contact_name": {
+              "type": "string",
+              "description": "Contact person name."
+            },
+            "contact_phone": {
+              "type": "string",
+              "description": "Contact phone number."
+            },
+            "contact_email": {
+              "type": "string",
+              "description": "Contact email address."
+            }
+          },
+          "required": [
+            "service_category",
+            "start_date",
+            "care_duration"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_bookings",
+        "title": "List bookings",
+        "description": "List care bookings visible to the signed-in user, newest first.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "description": "Optional booking status filter."
+            },
+            "limit": {
+              "type": "integer",
+              "description": "Maximum rows to return (default 20, max 100)."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}
