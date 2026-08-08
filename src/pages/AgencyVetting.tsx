@@ -132,38 +132,14 @@ export default function AgencyVetting() {
           </div>
         )}
 
-        <Dialog open={!!selectedAgency} onOpenChange={() => setSelectedAgency(null)}>
-          <DialogContent className="max-w-lg">
-            <DialogHeader>
-              <DialogTitle className="font-heading">{selectedAgency?.legal_business_name}</DialogTitle>
-              <DialogDescription>Agency ID: {selectedAgency?.id?.slice(0, 8)}</DialogDescription>
-            </DialogHeader>
-            {selectedAgency && (
-              <div className="space-y-4 text-sm">
-                <div className="grid grid-cols-2 gap-4">
-                  <div><p className="text-muted-foreground">Contact</p><p className="font-medium">{selectedAgency.contact_person}</p></div>
-                  <div><p className="text-muted-foreground">Email</p><p className="font-medium">{selectedAgency.email}</p></div>
-                  <div><p className="text-muted-foreground">Phone</p><p className="font-medium">{selectedAgency.phone}</p></div>
-                  <div><p className="text-muted-foreground">Registered</p><p className="font-medium">{new Date(selectedAgency.created_at).toLocaleDateString("en-IN")}</p></div>
-                </div>
-                <div>
-                  <p className="text-muted-foreground mb-2">Service Areas</p>
-                  <div className="flex flex-wrap gap-2">
-                    {(Array.isArray(selectedAgency.service_area) ? selectedAgency.service_area : []).map((area: any) => (
-                      <Badge key={String(area)} variant="secondary">{String(area)}</Badge>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
-            {selectedAgency?.status === "pending" && (
-              <DialogFooter>
-                <Button variant="destructive" onClick={() => handleStatusUpdate(selectedAgency.id, "rejected")}>Reject</Button>
-                <Button className="gradient-success border-0 text-success-foreground" onClick={() => handleStatusUpdate(selectedAgency.id, "approved")}>Approve</Button>
-              </DialogFooter>
-            )}
-          </DialogContent>
-        </Dialog>
+        <AgencyReviewSheet
+          agency={selectedAgency}
+          open={!!selectedAgency}
+          onOpenChange={(open) => !open && setSelectedAgency(null)}
+          approvingAgency={updateStatus.isPending}
+          onApproveAgency={(id) => handleStatusUpdate(id, "approved")}
+        />
+
       </div>
     </AdminLayout>
   );
